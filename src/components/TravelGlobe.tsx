@@ -3,6 +3,7 @@
 import {useState, useRef, useEffect} from "react";
 import Globe from "./Globe";
 import {POPULAR_DESTINATIONS} from "@/utils/globeUtils";
+import {useTravelMusic} from "@/hooks/useTravelMusic";
 
 export default function TravelGlobe() {
   // For now, use local state. Later we'll integrate with Convex
@@ -15,6 +16,12 @@ export default function TravelGlobe() {
   const [isLotteryActive, setIsLotteryActive] = useState(false);
   const [lotteryDestination, setLotteryDestination] = useState("");
   const lotteryTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Travel music - plays when moving, stops when arrived
+  useTravelMusic({ 
+    isPlaying: isMoving || isLotteryActive,
+    volume: 0.3 // Adjust volume (0.0 to 1.0)
+  });
 
   const handleGlobeClick = (lat: number, lon: number) => {
     if (!isMoving) {
