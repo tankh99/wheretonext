@@ -348,7 +348,7 @@ export default function Globe({
         const baseX = (screenPos.x * 0.5 + 0.5) * container.clientWidth;
         const baseY = (-screenPos.y * 0.5 + 0.5) * container.clientHeight;
 
-        const radius = 150; // pixels
+        const radius = 250; // pixels
         const totalPopups = popups.current.length;
         const rotationSpeed = 0.00025; // radians per ms
         const newPopupPositions = popups.current.map((popup, index) => {
