@@ -41,10 +41,6 @@ export function useTravelMusic({
           console.warn("Audio playback failed:", error);
         });
       }
-    } else {
-      // Fade out effect (optional, for smoother stop)
-      audio.pause();
-      audio.currentTime = 0;
     }
 
     // Cleanup on unmount
