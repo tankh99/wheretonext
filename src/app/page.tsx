@@ -1,12 +1,5 @@
-import Image from "next/image";
-import Globe from "../components/Globe";
+import TravelGlobe from "../components/TravelGlobe";
 
 export default function Home() {
-  return (
-    <div className="w-screen h-screen items-center justify-center">
-      
-        <Globe />
-
-    </div>
-  );
+  return <TravelGlobe />;
 }
