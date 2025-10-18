@@ -138,8 +138,8 @@ export default function Globe({
     controls.enableDamping = true;
     controls.dampingFactor = 0.05;
     controls.enablePan = false;
-    controls.minDistance = 1.5;
-    controls.maxDistance = 6;
+    controls.minDistance = 0.5; // Allow zooming closer to character
+    controls.maxDistance = 6; // Allow zooming out to see full globe
     controls.autoRotate = false; // Disabled auto-rotation
     controls.autoRotateSpeed = 0;
     controlsRef.current = controls;
@@ -194,17 +194,16 @@ export default function Globe({
         animateAvatar(avatarMeshRef.current, isMoving);
       }
 
-      // Always keep camera centered on avatar position
+      // Keep camera focused on avatar with slow, cinematic panning
       if (avatarMeshRef.current) {
         // Get avatar's world position
         const avatarWorldPos = new THREE.Vector3();
         avatarMeshRef.current.group.getWorldPosition(avatarWorldPos);
         
-        // Smoothly lerp the camera orbit target to follow the avatar
-        controls.target.lerp(avatarWorldPos, 0.1);
+        // Slowly lerp the camera orbit target to follow the avatar (cinematic panning)
+        controls.target.lerp(avatarWorldPos, 0.03);
         
-        // Calculate proper camera position relative to sphere
-        // The "up" direction for the camera should be the normal from globe center
+        // Calculate surface normal (direction from globe center to avatar)
         const surfaceNormal = avatarWorldPos.clone().normalize();
         
         // Calculate ideal camera position: above the avatar looking down
