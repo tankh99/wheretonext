@@ -13,7 +13,7 @@ const ActivityPopup: React.FC<ActivityPopupProps> = ({ content, type, style, onC
   return (
     <div
       style={style}
-      className="absolute bg-white rounded-lg shadow-xl p-3 w-48 transform -translate-y-1/2 transition-all duration-500 ease-in-out animate-popup-appear"
+      className="absolute bg-white rounded-lg shadow-xl p-3 w-48 transform -translate-x-1/2 -translate-y-1/2 transition-all duration-500 ease-in-out animate-popup-appear"
     >
       <div className="flex flex-col">
         <div className="font-bold text-sm mb-2 text-gray-800">

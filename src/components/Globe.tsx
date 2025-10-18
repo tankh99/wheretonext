@@ -324,6 +324,7 @@ export default function Globe({
 
       // Update popup positions
       if (popupsRef.current && popupsRef.current.length > 0 && avatarMeshRef.current && container) {
+        console.log("hello balls")
         const avatarWorldPos = new THREE.Vector3();
         avatarMeshRef.current.group.getWorldPosition(avatarWorldPos);
         const screenPos = avatarWorldPos.clone().project(camera);
@@ -331,8 +332,9 @@ export default function Globe({
         const baseY = (-screenPos.y * 0.5 + 0.5) * container.clientHeight;
 
         const radius = 150; // pixels
+        const totalPopups = 6; // Hardcoded for now
         const newPopupPositions = popupsRef.current.map((popup, index) => {
-            const angle = (index / popupsRef.current!.length) * 2 * Math.PI + Date.now() * 0.0001;
+            const angle = (index / totalPopups) * 2 * Math.PI + Date.now() * 0.0001;
             const x = baseX + radius * Math.cos(angle);
             const y = baseY + radius * Math.sin(angle);
             return { ...popup, x, y };

@@ -37,5 +37,5 @@ export function useArrivedSoundEffect(volume = 0.5) {
     }
   }, []);
 
-  return {playSound};
+  return playSound;
 }

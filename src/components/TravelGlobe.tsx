@@ -1,6 +1,6 @@
 "use client";
 
-import {useState, useRef, useEffect} from "react";
+import {useState, useRef, useEffect, useCallback} from "react";
 import Globe from "./Globe";
 import {POPULAR_DESTINATIONS} from "@/utils/globeUtils";
 import {useTravelMusic} from "@/hooks/useTravelMusic";
@@ -8,6 +8,19 @@ import {useArrivedSoundEffect} from "@/hooks/useArrivedSoundEffect";
 import TripItinerary from "./TripItinerary";
 import { Button } from "./ui/button";
 import MarkdownBlock from "./MarkdownBlock";
+
+const ACTIVITY_MESSAGES = [
+  "Eating...",
+  "Walking...",
+  "Swimming at the beach...",
+  "Partying...",
+  "Meeting new people...",
+  "Trying local coffee...",
+  "Visiting museums...",
+  "Taking photos...",
+  "Getting lost (in a good way)...",
+  "Enjoying the view...",
+];
 
 export default function TravelGlobe() {
   // For now, use local state. Later we'll integrate with Convex
@@ -28,7 +41,7 @@ export default function TravelGlobe() {
   
   // Itinerary generation states
   const [showItinerary, setShowItinerary] = useState(false);
-  const [skipItinerary, setSkipItinerary] = useState(false);
+  const [skipItinerary, setSkipItinerary] = useState(true);
   const [pendingDestination, setPendingDestination] = useState<{
     lat: number;
     lon: number;
@@ -42,7 +55,7 @@ export default function TravelGlobe() {
   const [activeTab, setActiveTab] = useState<"destinations" | "itinerary">("destinations");
 
   // Sound effects
-  const {playSound: playArrivedSound} = useArrivedSoundEffect(0.4);
+  const playArrivedSound = useArrivedSoundEffect(0.4);
 
   // Travel music - plays when moving, during lottery, or when planning trip
   useTravelMusic({ 
@@ -82,7 +95,7 @@ export default function TravelGlobe() {
     }
   };
 
-  const handleAvatarArrived = (lat: number, lon: number) => {
+  const handleAvatarArrived = useCallback((lat: number, lon: number) => {
     setAvatarLat(lat);
     setAvatarLon(lon);
     setTargetLat(undefined);
@@ -110,28 +123,43 @@ export default function TravelGlobe() {
       }, (index + 1) * 1500); // Stagger the appearance
     });
 
-    // Stop activity bubbles (old logic)
+    // Start activity bubbles
+    let activityIndex = 0;
+    setAvatarActivity(ACTIVITY_MESSAGES[activityIndex]);
+
     if (activityIntervalRef.current) {
       clearInterval(activityIntervalRef.current);
-      activityIntervalRef.current = null;
     }
     if (stopActivityTimeoutRef.current) {
       clearTimeout(stopActivityTimeoutRef.current);
     }
-    setAvatarActivity(null);
+
+    activityIntervalRef.current = setInterval(() => {
+      activityIndex = (activityIndex + 1) % ACTIVITY_MESSAGES.length;
+      setAvatarActivity(ACTIVITY_MESSAGES[activityIndex]);
+    }, 2500); // Change activity every 2.5 seconds
+
+    // Stop activities after a short period
+    stopActivityTimeoutRef.current = setTimeout(() => {
+      if (activityIntervalRef.current) {
+        clearInterval(activityIntervalRef.current);
+        activityIntervalRef.current = null;
+      }
+      setAvatarActivity(null);
+    }, 10000); // Stop after 10 seconds for demo
     
     // Check if this matches any known destination
     const destination = POPULAR_DESTINATIONS.find(
-      dest => Math.abs(dest.lat - lat) < 0.1 && Math.abs(dest.lon - lon) < 0.1
+      (dest: { lat: number; lon: number; }) => Math.abs(dest.lat - lat) < 0.1 && Math.abs(dest.lon - lon) < 0.1
     );
     
     // Set location name if found, otherwise show coordinates
     if (destination) {
-      setCurrentLocation(destination.name);
+      setCurrentLocation((destination as { name: string }).name);
     } else {
       setCurrentLocation(`${lat.toFixed(2)}°, ${lon.toFixed(2)}°`);
     }
-  };
+  }, [playArrivedSound]);
 
   const travelToDestination = (destination: typeof POPULAR_DESTINATIONS[0]) => {
     if (!isMoving && !showItinerary) {
