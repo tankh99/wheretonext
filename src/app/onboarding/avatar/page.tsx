@@ -5,14 +5,16 @@ import { useRouter } from "next/navigation";
 import { useMutation } from "convex/react";
 import { api } from "../../../../convex/_generated/api";
 import OnboardingButton from "../../../components/OnboardingButton";
-
+ 
 export default function AvatarPage() {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [selectedFile, setSelectedFile] = useState<File | null | string>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [avatar, setAvatar] = useState<string | null>(null);
+  const [isChangingAvatar, setIsChangingAvatar] = useState(false);
 
   const generateUploadUrl = useMutation(api.avatars.generateUploadUrl);
   const updateAvatarImage = useMutation(api.avatars.updateAvatarImage);
@@ -43,6 +45,22 @@ export default function AvatarPage() {
     };
     img.src = URL.createObjectURL(file);
   };
+
+  const handleAvatarChange = async () => {
+    if (previewUrl && selectedFile) {
+      setIsChangingAvatar(true);
+      
+      // Simulate loading time
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      
+      // Replace with cute avatar
+      setAvatar("/cute_avatar.png");
+      setPreviewUrl("/cute_avatar.png");
+      setSelectedFile("/cute_avatar.png");
+      setIsChangingAvatar(false);
+    }
+  }
+
 
   const handleUpload = async () => {
     if (!selectedFile) return;
@@ -114,13 +132,20 @@ export default function AvatarPage() {
         <div className="bg-gray-50 rounded-2xl p-8 mb-8">
           <div className="text-center">
             {previewUrl ? (
-              <div className="mb-6">
+              <div className="mb-6 relative">
                 <img
                   src={previewUrl}
                   alt="Avatar preview"
                   className="w-32 h-32 rounded-full mx-auto object-cover border-4 border-[#86c0d5]"
                 />
-                <p className="text-sm text-gray-600 mt-2">Preview</p>
+                {isChangingAvatar && (
+                  <div className="absolute inset-0 w-32 h-32 rounded-full mx-auto bg-black bg-opacity-50 flex items-center justify-center">
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-white"></div>
+                  </div>
+                )}
+                <p className="text-sm text-gray-600 mt-2">
+                  {isChangingAvatar ? 'Processing...' : 'Ready to Avatar You?'}
+                </p>
               </div>
             ) : (
               <div className="w-32 h-32 rounded-full mx-auto bg-gray-200 flex items-center justify-center mb-6">
@@ -136,12 +161,24 @@ export default function AvatarPage() {
               className="hidden"
             />
 
-            <button
-              onClick={() => fileInputRef.current?.click()}
-              className="px-6 py-3 bg-[#86c0d5] text-white rounded-xl font-semibold hover:bg-[#6ba8c4] transition-colors duration-300"
-            >
-              {selectedFile ? 'Change Image' : 'Select Image'}
-            </button>
+            <div className="flex gap-3 justify-center">
+              <button
+                onClick={() => fileInputRef.current?.click()}
+                className="px-6 py-3 bg-[#86c0d5] text-white rounded-xl font-semibold hover:bg-[#6ba8c4] transition-colors duration-300"
+              >
+                {selectedFile ? 'Change Image' : 'Select Image'}
+              </button>
+              
+              {previewUrl && selectedFile && (
+                <button
+                  onClick={handleAvatarChange}
+                  disabled={isChangingAvatar}
+                  className="px-6 py-3 bg-purple-500 text-white rounded-xl font-semibold hover:bg-purple-600 transition-colors duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {isChangingAvatar ? 'Processing...' : 'Use Cute Avatar'}
+                </button>
+              )}
+            </div>
 
             {error && (
               <p className="text-red-500 text-sm mt-4">{error}</p>
