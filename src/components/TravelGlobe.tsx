@@ -37,7 +37,8 @@ export default function TravelGlobe() {
   const [avatarActivity, setAvatarActivity] = useState<string | null>(null);
   const activityIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const stopActivityTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const [popups, setPopups] = useState<{ id: number; type: 'image' | 'video'; content: string }[]>([]);
+  const popups = useRef<{ id: number; type: 'image' | 'video'; content: string }[]>([]);
+  const popupTimeoutsRef = useRef<NodeJS.Timeout[]>([]);
   
   // Itinerary generation states
   const [showItinerary, setShowItinerary] = useState(false);
@@ -71,8 +72,11 @@ export default function TravelGlobe() {
         activityIntervalRef.current = null;
       }
       setAvatarActivity(null);
+      // Clear any scheduled popup timeouts
+      popupTimeoutsRef.current.forEach((t) => clearTimeout(t));
+      popupTimeoutsRef.current = [];
       setHasArrived(false);
-      setPopups([]);
+      popups.current = [];
       
       // Check if this matches any known destination
       const destination = POPULAR_DESTINATIONS.find(
@@ -107,7 +111,10 @@ export default function TravelGlobe() {
     playArrivedSound();
 
     // Start showing popups
-    setPopups([]); // Clear existing popups
+    popupTimeoutsRef.current.forEach(clearTimeout);
+    popupTimeoutsRef.current = [];
+    popups.current = [];
+    
     const newPopups: { id: number; type: 'image' | 'video'; content: string }[] = [
       { id: 1, type: 'image', content: 'Placeholder Image 1' },
       { id: 2, type: 'video', content: 'Placeholder Video 1' },
@@ -117,10 +124,14 @@ export default function TravelGlobe() {
       { id: 6, type: 'video', content: 'Placeholder Video 3' },
     ];
 
+    const startDelayMs = 0;
+    const betweenBubblesMs = 500;
+
     newPopups.forEach((popup, index) => {
-      setTimeout(() => {
-        setPopups(prev => [...prev, popup]);
-      }, (index + 1) * 1500); // Stagger the appearance
+      const timeout = setTimeout(() => {
+        popups.current = [...popups.current, popup];
+      }, startDelayMs + index * betweenBubblesMs);
+      popupTimeoutsRef.current.push(timeout);
     });
 
     // Start activity bubbles
@@ -164,7 +175,10 @@ export default function TravelGlobe() {
   const travelToDestination = (destination: typeof POPULAR_DESTINATIONS[0]) => {
     if (!isMoving && !showItinerary) {
       setHasArrived(false);
-      setPopups([]);
+      // Clear any scheduled popup timeouts
+      popupTimeoutsRef.current.forEach((t) => clearTimeout(t));
+      popupTimeoutsRef.current = [];
+      popups.current = [];
       // Stop activity bubbles when a new destination is selected
       if (activityIntervalRef.current) {
         clearInterval(activityIntervalRef.current);
@@ -223,7 +237,10 @@ export default function TravelGlobe() {
     }
     setAvatarActivity(null);
     setHasArrived(false);
-    setPopups([]);
+    // Clear any scheduled popup timeouts
+    popupTimeoutsRef.current.forEach((t) => clearTimeout(t));
+    popupTimeoutsRef.current = [];
+    popups.current = [];
     
     // Clear any existing lottery timeout
     if (lotteryTimeoutRef.current) {
@@ -298,6 +315,9 @@ export default function TravelGlobe() {
       if (stopActivityTimeout) {
         clearTimeout(stopActivityTimeout);
       }
+      // Clear any scheduled popup timeouts
+      popupTimeoutsRef.current.forEach((t) => clearTimeout(t));
+      popupTimeoutsRef.current = [];
     };
   }, []);
 

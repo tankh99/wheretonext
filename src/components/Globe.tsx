@@ -24,7 +24,7 @@ interface GlobeProps {
   onAvatarArrived?: (lat: number, lon: number) => void;
   onGlobeClick?: (lat: number, lon: number) => void;
   avatarActivity?: string | null;
-  popups?: { id: number; type: 'image' | 'video'; content: string }[];
+  popups?: React.RefObject<{ id: number; type: 'image' | 'video'; content: string }[]>;
 }
 
 export default function Globe({
@@ -51,13 +51,17 @@ export default function Globe({
   const [speechBubble, setSpeechBubble] = useState<{x: number; y: number; text: string} | null>(null);
   const avatarActivityRef = useRef(avatarActivity);
   const [popupPositions, setPopupPositions] = useState<{ id: number; x: number; y: number; content: string; type: 'image' | 'video'}[]>([]);
-  const popupsRef = useRef(popups);
   const [isPanningToEyeLevel, setIsPanningToEyeLevel] = useState(false);
   const isPanningToEyeLevelRef = useRef(isPanningToEyeLevel);
   useEffect(() => {
     isPanningToEyeLevelRef.current = isPanningToEyeLevel;
   }, [isPanningToEyeLevel]);
   const targetCameraPositionForPanRef = useRef<THREE.Vector3 | null>(null);
+  const [isInitialPanning, setIsInitialPanning] = useState(true);
+  const isInitialPanningRef = useRef(isInitialPanning);
+  useEffect(() => {
+    isInitialPanningRef.current = isInitialPanning;
+  }, [isInitialPanning]);
   
   useEffect(() => {
     avatarActivityRef.current = avatarActivity;
@@ -78,7 +82,6 @@ export default function Globe({
     targetLat,
     targetLon,
     onArrived: (lat, lon) => {
-      setIsPanningToEyeLevel(true);
       if (onAvatarArrivedRef.current) {
         onAvatarArrivedRef.current(lat, lon);
       }
@@ -337,10 +340,8 @@ export default function Globe({
       } else {
         setSpeechBubble(null);
       }
-
       // Update popup positions
-      if (popupsRef.current && popupsRef.current.length > 0 && avatarMeshRef.current && container) {
-        console.log("hello balls")
+      if (popups?.current && popups.current.length > 0 && avatarMeshRef.current && container) {
         const avatarWorldPos = new THREE.Vector3();
         avatarMeshRef.current.group.getWorldPosition(avatarWorldPos);
         const screenPos = avatarWorldPos.clone().project(camera);
@@ -348,9 +349,10 @@ export default function Globe({
         const baseY = (-screenPos.y * 0.5 + 0.5) * container.clientHeight;
 
         const radius = 150; // pixels
-        const totalPopups = 6; // Hardcoded for now
-        const newPopupPositions = popupsRef.current.map((popup, index) => {
-            const angle = (index / totalPopups) * 2 * Math.PI + Date.now() * 0.0001;
+        const totalPopups = popups.current.length;
+        const rotationSpeed = 0.00025; // radians per ms
+        const newPopupPositions = popups.current.map((popup, index) => {
+            const angle = (index / totalPopups) * 2 * Math.PI + Date.now() * rotationSpeed;
             const x = baseX + radius * Math.cos(angle);
             const y = baseY + radius * Math.sin(angle);
             return { ...popup, x, y };
@@ -360,7 +362,25 @@ export default function Globe({
         setPopupPositions([]);
       }
 
-      if (isPanningToEyeLevelRef.current) {
+      if (isInitialPanningRef.current) {
+        const controls = controlsRef.current;
+        if (controls && avatarPosition.length() > 0.1) {
+            const targetPos = avatarPosition.clone();
+            controls.target.lerp(targetPos, 0.05);
+
+            const surfaceNormal = targetPos.clone().normalize();
+            const idealCameraPos = targetPos.clone().add(surfaceNormal.clone().multiplyScalar(2));
+            camera.position.lerp(idealCameraPos, 0.05);
+            camera.up.lerp(surfaceNormal, 0.05);
+
+            if (controls.target.distanceTo(targetPos) < 0.01) {
+                controls.target.copy(targetPos);
+                camera.position.copy(idealCameraPos);
+                camera.up.copy(surfaceNormal);
+                setIsInitialPanning(false);
+            }
+        }
+    } else if (isPanningToEyeLevelRef.current) {
         const avatar = avatarMeshRef.current?.group;
         const controls = controlsRef.current;
         if (avatar && controls) {
@@ -393,7 +413,7 @@ export default function Globe({
         }
       } else if (
         avatarMeshRef.current &&
-        (isMovingRef.current || !isUserInteractingRef.current)
+        isMovingRef.current
       ) {
         const controls = controlsRef.current;
         if (controls) {
