@@ -93,7 +93,7 @@ export const updateAvatarPosition = mutation({
       longitude: args.longitude,
       isMoving: args.isMoving,
       ...(args.currentLocation && { currentLocation: args.currentLocation }),
-      ...((!args.isMoving) && { 
+      ...((!args.isMoving) && {
         targetLatitude: undefined,
         targetLongitude: undefined,
       }),
@@ -111,6 +111,38 @@ export const getTravelHistory = query({
       .order("desc")
       .take(10);
     return travels;
+  },
+});
+
+// Generate upload URL for avatar image
+export const generateUploadUrl = mutation({
+  args: {},
+  handler: async (ctx) => {
+    return await ctx.storage.generateUploadUrl();
+  },
+});
+
+// Update avatar image URL
+export const updateAvatarImage = mutation({
+  args: {
+    userId: v.string(),
+    imageUrl: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const avatar = await ctx.db
+      .query("avatars")
+      .withIndex("by_user", (q) => q.eq("userId", args.userId))
+      .first();
+
+    if (!avatar) {
+      throw new Error("Avatar not found");
+    }
+
+    await ctx.db.patch(avatar._id, {
+      imageUrl: args.imageUrl,
+    });
+
+    return avatar._id;
   },
 });
 

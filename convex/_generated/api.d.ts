@@ -9,6 +9,7 @@
  */
 
 import type * as avatars from "../avatars.js";
+import type * as preferences from "../preferences.js";
 
 import type {
   ApiFromModules,
@@ -26,6 +27,7 @@ import type {
  */
 declare const fullApi: ApiFromModules<{
   avatars: typeof avatars;
+  preferences: typeof preferences;
 }>;
 declare const fullApiWithMounts: typeof fullApi;
 

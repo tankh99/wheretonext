@@ -17,6 +17,8 @@ export default defineSchema({
     color: v.string(), // hex color for capsule
     // Travel history
     currentLocation: v.optional(v.string()), // e.g., "Paris, France"
+    // Avatar image
+    imageUrl: v.optional(v.string()), // URL to uploaded avatar image
   }).index("by_user", ["userId"]),
 
   travels: defineTable({
@@ -28,5 +30,12 @@ export default defineSchema({
     locationName: v.string(),
     timestamp: v.number(),
   }).index("by_avatar", ["avatarId"]),
+
+  preferences: defineTable({
+    userId: v.string(),
+    travelStyle: v.string(), // solo, couple, family
+    travelMoods: v.array(v.string()), // array of selected moods
+    timestamp: v.number(),
+  }).index("by_user", ["userId"]),
 });
 
