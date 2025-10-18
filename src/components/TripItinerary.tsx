@@ -11,7 +11,7 @@ interface TripItineraryProps {
   fromLon: number;
   toLat: number;
   toLon: number;
-  onComplete: () => void;
+  onComplete: (itinerary: string) => void;
   onClose: () => void;
 }
 
@@ -99,7 +99,7 @@ export default function TripItinerary({
 
   const handleStartTravel = () => {
     if (!isGenerating) {
-      onComplete();
+      onComplete(itinerary);
     }
   };
 

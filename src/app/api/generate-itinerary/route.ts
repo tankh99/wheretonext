@@ -34,7 +34,7 @@ Please include:
     - A short and vivid description of the destination and the vibe of the journey.
     - Mention the reason or motivation for the trip (e.g., “She wanted to see the floating lanterns she’d read about since childhood.”)
 2. Trip Summary
-    - Total duration of stay (e.g., “4 days, 3 nights”)
+    - Total duration of stay (e.g., “1 day 1 night)
     - Time of year or season described naturally in context
     - A light, narrative-style budget note (optional — e.g., “She managed to enjoy everything on a cozy backpacker budget.”)
 3. Day-by-Day Itinerary (Narrative Format)
