@@ -101,15 +101,16 @@ export async function getLocationName(lat: number, lon: number): Promise<string>
  * Popular travel destinations with their coordinates
  */
 export const POPULAR_DESTINATIONS = [
-  { name: "Paris, France", lat: 48.8566, lon: 2.3522 },
-  { name: "Tokyo, Japan", lat: 35.6762, lon: 139.6503 },
-  { name: "New York, USA", lat: 40.7128, lon: -74.006 },
-  { name: "London, UK", lat: 51.5074, lon: -0.1278 },
-  { name: "Sydney, Australia", lat: -33.8688, lon: 151.2093 },
-  { name: "Dubai, UAE", lat: 25.2048, lon: 55.2708 },
-  { name: "Rio de Janeiro, Brazil", lat: -22.9068, lon: -43.1729 },
-  { name: "Rome, Italy", lat: 41.9028, lon: 12.4964 },
-  { name: "Bali, Indonesia", lat: -8.3405, lon: 115.092 },
-  { name: "Santorini, Greece", lat: 36.3932, lon: 25.4615 },
+  { name: "Tbilisi, Georgia", lat: 41.7151, lon: 44.8271 },
+  { name: "Chefchaouen, Morocco", lat: 35.1689, lon: -5.2636 },
+  { name: "Luang Prabang, Laos", lat: 19.8845, lon: 102.1347 },
+  { name: "Pokhara, Nepal", lat: 28.2096, lon: 83.9856 },
+  { name: "Valparaíso, Chile", lat: -33.0472, lon: -71.6127 },
+  { name: "Quebec City, Canada", lat: 46.8139, lon: -71.2080 },
+  { name: "Perth, Australia", lat: -31.9505, lon: 115.8605 },
+  { name: "Mostar, Bosnia and Herzegovina", lat: 43.3438, lon: 17.8078 },
+  { name: "Galle, Sri Lanka", lat: 6.0535, lon: 80.2210 },
+  { name: "Mendoza, Argentina", lat: -32.8895, lon: -68.8458 },
+  { name: "Montpellier, France", lat: 43.6108, lon: 3.8767 },
 ];
 

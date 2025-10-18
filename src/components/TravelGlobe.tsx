@@ -1,17 +1,20 @@
 "use client";
 
-import {useState} from "react";
+import {useState, useRef, useEffect} from "react";
 import Globe from "./Globe";
 import {POPULAR_DESTINATIONS} from "@/utils/globeUtils";
 
 export default function TravelGlobe() {
   // For now, use local state. Later we'll integrate with Convex
-  const [avatarLat, setAvatarLat] = useState(40.7128); // New York
-  const [avatarLon, setAvatarLon] = useState(-74.006);
+  const [avatarLat, setAvatarLat] = useState(41.7151); // Tbilisi, Georgia
+  const [avatarLon, setAvatarLon] = useState(44.8271);
   const [targetLat, setTargetLat] = useState<number | undefined>();
   const [targetLon, setTargetLon] = useState<number | undefined>();
-  const [currentLocation, setCurrentLocation] = useState("New York, USA");
+  const [currentLocation, setCurrentLocation] = useState("Tbilisi, Georgia");
   const [isMoving, setIsMoving] = useState(false);
+  const [isLotteryActive, setIsLotteryActive] = useState(false);
+  const [lotteryDestination, setLotteryDestination] = useState("");
+  const lotteryTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const handleGlobeClick = (lat: number, lon: number) => {
     if (!isMoving) {
@@ -49,6 +52,65 @@ export default function TravelGlobe() {
       // Don't set location here - wait for arrival
     }
   };
+
+  const randomizeDestination = () => {
+    if (isMoving || isLotteryActive) return;
+    
+    // Clear any existing lottery timeout
+    if (lotteryTimeoutRef.current) {
+      clearTimeout(lotteryTimeoutRef.current);
+    }
+    
+    setIsLotteryActive(true);
+    
+    // Pick a random destination
+    const randomIndex = Math.floor(Math.random() * POPULAR_DESTINATIONS.length);
+    const finalDestination = POPULAR_DESTINATIONS[randomIndex];
+    
+    // Lottery wheel animation - cycle through destinations
+    let cycles = 0;
+    const maxCycles = 15; // Total number of cycles
+    let currentIndex = Math.floor(Math.random() * POPULAR_DESTINATIONS.length); // Start from random position
+    
+    const cycleNext = () => {
+      // Stop condition check first
+      if (cycles >= maxCycles) {
+        // Final destination reached - pause briefly then start travel
+        lotteryTimeoutRef.current = setTimeout(() => {
+          setIsLotteryActive(false);
+          setLotteryDestination("");
+          travelToDestination(finalDestination);
+          lotteryTimeoutRef.current = null;
+        }, 500);
+        return; // Exit the recursion
+      }
+      
+      // On the last cycle, ensure we land on the final destination
+      if (cycles === maxCycles - 1) {
+        setLotteryDestination(finalDestination.name);
+      } else {
+        setLotteryDestination(POPULAR_DESTINATIONS[currentIndex].name);
+      }
+      
+      currentIndex = (currentIndex + 1) % POPULAR_DESTINATIONS.length;
+      cycles++;
+      
+      // Gradually slow down the cycling (lottery wheel effect)
+      const currentDelay = 50 + (cycles * cycles); // Exponential slowdown
+      lotteryTimeoutRef.current = setTimeout(cycleNext, currentDelay);
+    };
+    
+    cycleNext();
+  };
+
+  // Cleanup lottery timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (lotteryTimeoutRef.current) {
+        clearTimeout(lotteryTimeoutRef.current);
+      }
+    };
+  }, []);
 
   return (
     <div className="w-screen h-screen flex flex-col relative overflow-hidden">
@@ -103,6 +165,49 @@ export default function TravelGlobe() {
             onAvatarArrived={handleAvatarArrived}
             onGlobeClick={handleGlobeClick}
           />
+          
+          {/* Randomize Button - Bottom Right */}
+          <button
+            onClick={randomizeDestination}
+            disabled={isMoving || isLotteryActive}
+            className="absolute bottom-6 right-6 w-16 h-16 rounded-2xl
+                     bg-gradient-to-br from-[#a2171d] to-[#86c0d5]
+                     border-2 border-white/20
+                     shadow-[0_0_30px_rgba(162,23,29,0.6)]
+                     hover:shadow-[0_0_50px_rgba(134,192,213,0.8)]
+                     disabled:opacity-50 disabled:cursor-not-allowed
+                     transition-all duration-300
+                     hover:scale-110 active:scale-95
+                     flex items-center justify-center
+                     group z-20"
+            title="Randomize Destination"
+          >
+            <span className="text-3xl group-hover:rotate-180 transition-transform duration-500">
+              🎲
+            </span>
+          </button>
+
+          {/* Lottery Wheel Overlay */}
+          {isLotteryActive && (
+            <div className="absolute inset-0 flex items-center justify-center z-30 pointer-events-none">
+              <div className="bg-black/90 backdrop-blur-xl rounded-3xl p-8 
+                            border-4 border-[#86c0d5]
+                            shadow-[0_0_80px_rgba(134,192,213,0.8),inset_0_0_40px_rgba(162,23,29,0.4)]
+                            animate-pulse">
+                <div className="text-center">
+                  <div className="text-sm text-[#86c0d5] font-bold tracking-widest mb-3">
+                    🎰 RANDOMIZING...
+                  </div>
+                  <div className="text-3xl font-bold text-white tracking-wide
+                                bg-gradient-to-r from-[#86c0d5] to-[#a2171d] 
+                                bg-clip-text text-transparent
+                                min-w-[300px]">
+                    {lotteryDestination}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Futuristic Sidebar */}
