@@ -54,9 +54,9 @@ export default function AvatarPage() {
       await new Promise(resolve => setTimeout(resolve, 2000));
       
       // Replace with cute avatar
-      setAvatar("/cute_avatar.png");
-      setPreviewUrl("/cute_avatar.png");
-      setSelectedFile("/cute_avatar.png");
+      setAvatar("/transparent_cute_avatar.png");
+      setPreviewUrl("/transparent_cute_avatar.png");
+      setSelectedFile("/transparent_cute_avatar.png");
       setIsChangingAvatar(false);
     }
   }

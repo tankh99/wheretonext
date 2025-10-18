@@ -6,6 +6,7 @@ import { useMutation } from "convex/react";
 import { api } from "../../../../convex/_generated/api";
 import SelectBox from "../../../components/SelectBox";
 import OnboardingButton from "../../../components/OnboardingButton";
+import AvatarSpeech from "@/components/AvatarSpeech";
 
 const travelMoods = [
   { id: "nightlife", label: "Nightlife", emoji: "🌃" },
@@ -66,9 +67,7 @@ export default function MoodPage() {
     <div className="min-h-screen bg-white flex items-center justify-center p-4">
       <div className="max-w-6xl w-full">
         <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-gray-900 mb-4">
-            What's your travel mood?
-          </h1>
+          <AvatarSpeech text="What is your travel style?"/>
           <p className="text-lg text-gray-600">
             Select all that apply (optional)
           </p>

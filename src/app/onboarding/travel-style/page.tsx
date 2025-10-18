@@ -6,6 +6,7 @@ import { useMutation } from "convex/react";
 import { api } from "../../../../convex/_generated/api";
 import SelectBox from "../../../components/SelectBox";
 import OnboardingButton from "../../../components/OnboardingButton";
+import AvatarSpeech from "../../../components/AvatarSpeech";
 
 const travelStyles = [
   { id: "solo", label: "Solo", emoji: "🧳" },
@@ -54,9 +55,7 @@ export default function TravelStylePage() {
     <div className="min-h-screen bg-white flex items-center justify-center p-4">
       <div className="max-w-4xl w-full">
         <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-gray-900 mb-4">
-            How do you travel?
-          </h1>
+          <AvatarSpeech text="How do you travel?" className="mb-6" />
           <p className="text-lg text-gray-600">
             Select your preferred travel style
           </p>
