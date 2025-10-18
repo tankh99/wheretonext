@@ -40,60 +40,110 @@ export default function TravelGlobe() {
   };
 
   return (
-    <div className="w-screen h-screen flex flex-col bg-gradient-to-b from-slate-950 via-blue-950 to-slate-900">
-      {/* Header */}
-      <div className="p-4 sm:p-6 bg-black/20 backdrop-blur-sm border-b border-white/10">
-        <h1 className="text-2xl sm:text-3xl font-bold text-white mb-2">
-          🌍 Virtual Travel Experience
-        </h1>
-        <p className="text-sm text-white/70">
-          Current Location: <span className="text-blue-300 font-semibold">{currentLocation}</span>
-          {isMoving && <span className="ml-2 text-yellow-300 animate-pulse">✈️ Traveling...</span>}
-        </p>
+    <div className="w-screen h-screen flex flex-col relative overflow-hidden">
+      {/* Animated Background with Cinematic Gradient */}
+      <div className="absolute inset-0 bg-gradient-to-br from-black via-[#0a0a0a] to-[#1a0508]">
+        <div className="absolute inset-0 bg-gradient-to-tr from-[#a2171d]/20 via-transparent to-[#86c0d5]/20 animate-pulse" 
+             style={{animationDuration: '4s'}} />
+        {/* Futuristic grid overlay */}
+        <div className="absolute inset-0 opacity-10" 
+             style={{
+               backgroundImage: 'linear-gradient(#86c0d5 1px, transparent 1px), linear-gradient(90deg, #86c0d5 1px, transparent 1px)',
+               backgroundSize: '50px 50px'
+             }} />
+      </div>
+
+      {/* Header with Futuristic Design */}
+      <div className="relative z-10 p-4 sm:p-6 bg-gradient-to-r from-black/60 via-[#a2171d]/10 to-black/60 
+                      backdrop-blur-md border-b-2 border-[#86c0d5]/30 shadow-[0_0_30px_rgba(134,192,213,0.3)]">
+        <div className="max-w-7xl mx-auto">
+          <h1 className="text-3xl sm:text-5xl font-bold mb-2 bg-gradient-to-r from-[#86c0d5] via-white to-[#a2171d] 
+                         bg-clip-text text-transparent animate-pulse" style={{animationDuration: '3s'}}>
+            🌍 CYBERGLOBE EXPLORER
+          </h1>
+          <div className="flex items-center gap-4 flex-wrap mt-6">
+            <p className="text-sm sm:text-base text-[#86c0d5]/90 font-mono">
+              LOCATION: <span className="p-2 text-white font-bold tracking-wider 
+                              shadow-[0_0_10px_rgba(134,192,213,0.8)]">{currentLocation}</span>
+            </p>
+            {isMoving && (
+              <span className="px-3 py-1 bg-[#a2171d]/20 border border-[#a2171d] rounded-full 
+                             text-[#a2171d] text-xs sm:text-sm font-bold animate-pulse 
+                             shadow-[0_0_20px_rgba(162,23,29,0.6)]">
+                ✈️ TRAVELING...
+              </span>
+            )}
+          </div>
+        </div>
       </div>
 
       {/* Main Content */}
-      <div className="flex-1 flex flex-col lg:flex-row gap-4 p-4 overflow-hidden">
-        {/* Globe Container */}
-        <div className="flex-1 min-h-[400px] lg:min-h-0">
+      <div className="relative z-10 flex-1 flex flex-col lg:flex-row gap-4 p-4 overflow-hidden">
+        {/* Globe Container with Glow Effect */}
+        <div className="flex-1 min-h-[400px] lg:min-h-0 relative">
+          <div className="absolute inset-0 rounded-2xl shadow-[0_0_60px_rgba(134,192,213,0.3)] 
+                         border-2 border-[#86c0d5]/20" />
           <Globe
             avatarLat={avatarLat}
             avatarLon={avatarLon}
             targetLat={targetLat}
             targetLon={targetLon}
-            avatarColor="#4A90E2"
+            avatarColor="#a2171d"
             onAvatarArrived={handleAvatarArrived}
             onGlobeClick={handleGlobeClick}
           />
         </div>
 
-        {/* Sidebar */}
-        <div className="lg:w-80 bg-black/30 backdrop-blur-sm rounded-lg p-4 border border-white/10 overflow-y-auto">
-          <h2 className="text-xl font-semibold text-white mb-4">
-            Popular Destinations
+        {/* Futuristic Sidebar */}
+        <div className="lg:w-96 bg-gradient-to-b from-black/70 to-[#0a0a0a]/90 backdrop-blur-xl 
+                       rounded-2xl p-6 border-2 border-[#86c0d5]/30 
+                       shadow-[0_0_40px_rgba(134,192,213,0.2),inset_0_0_30px_rgba(162,23,29,0.1)] 
+                       overflow-y-auto relative">
+          {/* Corner accents */}
+          <div className="absolute top-0 left-0 w-8 h-8 border-t-4 border-l-4 border-[#a2171d] rounded-tl-2xl" />
+          <div className="absolute top-0 right-0 w-8 h-8 border-t-4 border-r-4 border-[#86c0d5] rounded-tr-2xl" />
+          <div className="absolute bottom-0 left-0 w-8 h-8 border-b-4 border-l-4 border-[#86c0d5] rounded-bl-2xl" />
+          <div className="absolute bottom-0 right-0 w-8 h-8 border-b-4 border-r-4 border-[#a2171d] rounded-br-2xl" />
+          
+          <h2 className="text-2xl font-bold mb-6 bg-gradient-to-r from-[#86c0d5] to-[#a2171d] 
+                        bg-clip-text text-transparent tracking-wider">
+            DESTINATIONS
           </h2>
-          <div className="space-y-2">
-            {POPULAR_DESTINATIONS.map((dest) => (
+          
+          <div className="space-y-3">
+            {POPULAR_DESTINATIONS.map((dest, index) => (
               <button
                 key={dest.name}
                 onClick={() => travelToDestination(dest)}
                 disabled={isMoving}
-                className="w-full text-left p-3 rounded-lg bg-white/5 hover:bg-white/10 
-                         border border-white/10 hover:border-blue-400/50 
-                         transition-all duration-200 disabled:opacity-50 
-                         disabled:cursor-not-allowed group"
+                className="w-full text-left p-4 rounded-xl bg-gradient-to-r from-[#86c0d5]/5 to-[#a2171d]/5 
+                         hover:from-[#86c0d5]/15 hover:to-[#a2171d]/15
+                         border-2 border-[#86c0d5]/20 hover:border-[#a2171d]/60
+                         transition-all duration-300 disabled:opacity-50 
+                         disabled:cursor-not-allowed group relative overflow-hidden
+                         shadow-[0_0_15px_rgba(134,192,213,0.1)]
+                         hover:shadow-[0_0_25px_rgba(162,23,29,0.4)]
+                         transform hover:scale-102"
+                style={{
+                  animationDelay: `${index * 0.1}s`
+                }}
               >
-                <div className="flex items-center justify-between">
-                  <div>
-                    <div className="text-white font-medium group-hover:text-blue-300 
-                                  transition-colors">
+                {/* Animated background on hover */}
+                <div className="absolute inset-0 bg-gradient-to-r from-[#a2171d]/0 via-[#a2171d]/10 to-[#a2171d]/0 
+                              translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700" />
+                
+                <div className="flex items-center justify-between relative z-10">
+                  <div className="flex-1">
+                    <div className="text-white font-bold text-lg group-hover:text-[#86c0d5] 
+                                  transition-colors duration-300 tracking-wide">
                       {dest.name}
                     </div>
-                    <div className="text-xs text-white/50 mt-1">
-                      {dest.lat.toFixed(2)}°, {dest.lon.toFixed(2)}°
+                    <div className="text-xs text-[#86c0d5]/70 mt-1 font-mono">
+                      {dest.lat.toFixed(2)}° / {dest.lon.toFixed(2)}°
                     </div>
                   </div>
-                  <div className="text-lg group-hover:scale-110 transition-transform">
+                  <div className="text-2xl group-hover:scale-125 transition-transform duration-300 
+                                group-hover:rotate-12">
                     ✈️
                   </div>
                 </div>
@@ -101,15 +151,27 @@ export default function TravelGlobe() {
             ))}
           </div>
 
-          <div className="mt-6 pt-6 border-t border-white/10">
-            <h3 className="text-sm font-semibold text-white/70 mb-2">
-              💡 Tips
+          <div className="mt-8 pt-6 border-t-2 border-[#86c0d5]/20">
+            <h3 className="text-sm font-bold text-[#86c0d5] mb-3 tracking-widest flex items-center gap-2">
+              <span className="text-lg">💡</span> MISSION BRIEFING
             </h3>
-            <ul className="text-xs text-white/60 space-y-2">
-              <li>• Click anywhere on the globe to travel</li>
-              <li>• Drag to rotate the globe</li>
-              <li>• Scroll to zoom in/out</li>
-              <li>• Choose a destination from the list</li>
+            <ul className="text-xs text-white/70 space-y-2 font-mono">
+              <li className="flex items-start gap-2">
+                <span className="text-[#a2171d]">▸</span> 
+                <span>Click anywhere on the globe to travel</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-[#86c0d5]">▸</span> 
+                <span>Drag to rotate the globe</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-[#a2171d]">▸</span> 
+                <span>Scroll to zoom in/out</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-[#86c0d5]">▸</span> 
+                <span>Choose a destination from the list</span>
+              </li>
             </ul>
           </div>
         </div>

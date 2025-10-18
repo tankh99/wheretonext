@@ -78,13 +78,22 @@ export default function Globe({
     );
     camera.position.set(0, 0, 3);
 
-    // Lighting
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
-    const dirLight = new THREE.DirectionalLight(0xffffff, 1);
+    // Cinematic Lighting with red and blue tones
+    const ambientLight = new THREE.AmbientLight(0x86c0d5, 0.4);
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
     dirLight.position.set(5, 3, 5);
     dirLight.castShadow = true;
+    
+    // Add colored accent lights for futuristic effect
+    const blueLight = new THREE.PointLight(0x86c0d5, 0.8, 10);
+    blueLight.position.set(-3, 2, 3);
+    const redLight = new THREE.PointLight(0xa2171d, 0.6, 10);
+    redLight.position.set(3, -2, -3);
+    
     scene.add(ambientLight);
     scene.add(dirLight);
+    scene.add(blueLight);
+    scene.add(redLight);
 
     // Create Earth
     const geometry = new THREE.SphereGeometry(1, 64, 64);
@@ -198,10 +207,6 @@ export default function Globe({
         // The "up" direction for the camera should be the normal from globe center
         const surfaceNormal = avatarWorldPos.clone().normalize();
         
-        // Get current camera offset from target in spherical terms
-        const currentOffset = camera.position.clone().sub(controls.target);
-        const currentDistance = currentOffset.length();
-        
         // Calculate ideal camera position: above the avatar looking down
         // Position camera along the surface normal (above the location)
         const idealDistance = 2.5; // Distance from surface
@@ -266,7 +271,17 @@ export default function Globe({
   }, [avatarPosition]);
 
   return (
-    <div className="w-full h-full" ref={containerRef} />
+    <div className="w-full h-full relative" ref={containerRef}>
+      {/* Futuristic corner decorations */}
+      <div className="absolute top-4 left-4 w-12 h-12 border-t-2 border-l-2 border-[#86c0d5] 
+                     opacity-50 pointer-events-none z-10" />
+      <div className="absolute top-4 right-4 w-12 h-12 border-t-2 border-r-2 border-[#a2171d] 
+                     opacity-50 pointer-events-none z-10" />
+      <div className="absolute bottom-4 left-4 w-12 h-12 border-b-2 border-l-2 border-[#a2171d] 
+                     opacity-50 pointer-events-none z-10" />
+      <div className="absolute bottom-4 right-4 w-12 h-12 border-b-2 border-r-2 border-[#86c0d5] 
+                     opacity-50 pointer-events-none z-10" />
+    </div>
   );
 }
 

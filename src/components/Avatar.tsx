@@ -15,25 +15,41 @@ export function createAvatar(
   const group = new THREE.Group();
   group.scale.set(scale, scale, scale);
 
-  // Body - capsule
+  // Body - capsule with futuristic glow
   const bodyGeometry = new THREE.CapsuleGeometry(0.3, 0.6, 8, 16);
-  const bodyMaterial = new THREE.MeshStandardMaterial({ color });
+  const bodyMaterial = new THREE.MeshStandardMaterial({ 
+    color,
+    emissive: color,
+    emissiveIntensity: 0.4,
+    metalness: 0.6,
+    roughness: 0.3
+  });
   const body = new THREE.Mesh(bodyGeometry, bodyMaterial);
   body.position.y = 0.5;
   body.castShadow = true;
   group.add(body);
 
-  // Head
+  // Head with glow
   const headGeometry = new THREE.SphereGeometry(0.35, 16, 16);
-  const headMaterial = new THREE.MeshStandardMaterial({ color });
+  const headMaterial = new THREE.MeshStandardMaterial({ 
+    color,
+    emissive: color,
+    emissiveIntensity: 0.4,
+    metalness: 0.6,
+    roughness: 0.3
+  });
   const head = new THREE.Mesh(headGeometry, headMaterial);
   head.position.set(0, 1.3, 0);
   head.castShadow = true;
   group.add(head);
 
-  // Eyes
+  // Eyes with futuristic glow
   const eyeGeometry = new THREE.SphereGeometry(0.08, 8, 8);
-  const eyeMaterial = new THREE.MeshStandardMaterial({ color: "#000000" });
+  const eyeMaterial = new THREE.MeshStandardMaterial({ 
+    color: "#86c0d5",
+    emissive: "#86c0d5",
+    emissiveIntensity: 1.0
+  });
   
   const leftEye = new THREE.Mesh(eyeGeometry, eyeMaterial);
   leftEye.position.set(-0.15, 1.4, 0.3);
@@ -45,7 +61,11 @@ export function createAvatar(
 
   // Simple smile
   const smileGeometry = new THREE.TorusGeometry(0.12, 0.03, 8, 16, Math.PI);
-  const smileMaterial = new THREE.MeshStandardMaterial({ color: "#000000" });
+  const smileMaterial = new THREE.MeshStandardMaterial({ 
+    color: "#86c0d5",
+    emissive: "#86c0d5",
+    emissiveIntensity: 0.8
+  });
   const smile = new THREE.Mesh(smileGeometry, smileMaterial);
   smile.position.set(0, 1.15, 0.32);
   smile.rotation.set(0, 0, 0);

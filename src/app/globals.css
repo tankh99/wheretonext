@@ -1,8 +1,12 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --primary-red: #a2171d;
+  --primary-blue: #86c0d5;
+  --background: #0a0a0a;
+  --foreground: #ededed;
+  --glow-red: rgba(162, 23, 29, 0.6);
+  --glow-blue: rgba(134, 192, 213, 0.6);
 }
 
 @theme inline {
@@ -10,17 +14,60 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-primary-red: var(--primary-red);
+  --color-primary-blue: var(--primary-blue);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans, 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+  overflow: hidden;
+}
+
+/* Futuristic glow effects */
+@keyframes pulse-glow {
+  0%, 100% {
+    box-shadow: 0 0 20px var(--glow-blue), 0 0 40px var(--glow-red);
+  }
+  50% {
+    box-shadow: 0 0 30px var(--glow-red), 0 0 60px var(--glow-blue);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -1000px 0;
+  }
+  100% {
+    background-position: 1000px 0;
+  }
+}
+
+.cyber-border {
+  position: relative;
+  border: 2px solid var(--primary-blue);
+  box-shadow: 
+    0 0 10px var(--glow-blue),
+    inset 0 0 10px rgba(134, 192, 213, 0.1);
+}
+
+.cyber-border::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  right: -2px;
+  bottom: -2px;
+  background: linear-gradient(45deg, var(--primary-red), var(--primary-blue), var(--primary-red));
+  background-size: 400% 400%;
+  border-radius: inherit;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.cyber-border:hover::before {
+  opacity: 0.7;
+  animation: shimmer 2s linear infinite;
 }
