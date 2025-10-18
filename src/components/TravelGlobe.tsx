@@ -1,10 +1,10 @@
 "use client";
 
-import {useState, useRef, useEffect, useCallback} from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import Globe from "./Globe";
-import {POPULAR_DESTINATIONS} from "@/utils/globeUtils";
-import {useTravelMusic} from "@/hooks/useTravelMusic";
-import {useArrivedSoundEffect} from "@/hooks/useArrivedSoundEffect";
+import { POPULAR_DESTINATIONS } from "@/utils/globeUtils";
+import { useTravelMusic } from "@/hooks/useTravelMusic";
+import { useArrivedSoundEffect } from "@/hooks/useArrivedSoundEffect";
 import TripItinerary from "./TripItinerary";
 import { Button } from "./ui/button";
 import MarkdownBlock from "./MarkdownBlock";
@@ -39,7 +39,7 @@ export default function TravelGlobe() {
   const stopActivityTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const popups = useRef<{ id: number; type: 'image' | 'video'; content: string }[]>([]);
   const popupTimeoutsRef = useRef<NodeJS.Timeout[]>([]);
-  
+
   // Itinerary generation states
   const [showItinerary, setShowItinerary] = useState(false);
   const [skipItinerary, setSkipItinerary] = useState(true);
@@ -51,7 +51,7 @@ export default function TravelGlobe() {
   const [generatedItinerary, setGeneratedItinerary] = useState<string>("");
   const [itineraryFrom, setItineraryFrom] = useState<string>("");
   const [itineraryTo, setItineraryTo] = useState<string>("");
-  
+
   // Sidebar tab state
   const [activeTab, setActiveTab] = useState<"destinations" | "itinerary">("destinations");
 
@@ -59,7 +59,7 @@ export default function TravelGlobe() {
   const playArrivedSound = useArrivedSoundEffect(0.4);
 
   // Travel music - plays when moving, during lottery, or when planning trip
-  useTravelMusic({ 
+  useTravelMusic({
     isPlaying: isMoving || isLotteryActive || showItinerary || hasArrived,
     volume: 0.3 // Adjust volume (0.0 to 1.0)
   });
@@ -77,16 +77,16 @@ export default function TravelGlobe() {
       popupTimeoutsRef.current = [];
       setHasArrived(false);
       popups.current = [];
-      
+
       // Check if this matches any known destination
       const destination = POPULAR_DESTINATIONS.find(
         dest => Math.abs(dest.lat - lat) < 0.1 && Math.abs(dest.lon - lon) < 0.1
       );
-      
-      const destName = destination 
-        ? destination.name 
+
+      const destName = destination
+        ? destination.name
         : `${lat.toFixed(2)}°, ${lon.toFixed(2)}°`;
-      
+
       const destinationData = { lat, lon, name: destName };
 
       if (skipItinerary) {
@@ -106,7 +106,7 @@ export default function TravelGlobe() {
     setTargetLon(undefined);
     setIsMoving(false);
     setHasArrived(true);
-    
+
     // Play sound effect
     playArrivedSound();
 
@@ -114,15 +114,29 @@ export default function TravelGlobe() {
     popupTimeoutsRef.current.forEach(clearTimeout);
     popupTimeoutsRef.current = [];
     popups.current = [];
-    
+
     const newPopups: { id: number; type: 'image' | 'video'; content: string }[] = [
-      { id: 1, type: 'image', content: 'Placeholder Image 1' },
-      { id: 2, type: 'video', content: 'Placeholder Video 1' },
-      { id: 3, type: 'image', content: 'Placeholder Image 2' },
-      { id: 4, type: 'video', content: 'Placeholder Video 2' },
-      { id: 5, type: 'image', content: 'Placeholder Image 3' },
-      { id: 6, type: 'video', content: 'Placeholder Video 3' },
+      { id: 1, type: 'image', content: '/in_eating.png' },
+      { id: 2, type: 'video', content: '/Bucharest_Hour_Influencer_Montage.mp4'},
+      { id: 3, type: 'image', content: '/in_eating.png'},
+      { id: 4, type: 'video', content: '/in_eating.mp4'},
+      { id: 5, type: 'image', content: '/in_eating.png'},
+      { id: 6, type: 'video', content: '/in_cafe.mp4'},
     ];
+
+    // Calculate even spacing in a circle around the avatar
+    const radius = 80; // Distance from avatar in pixels
+    const totalPopups = newPopups.length;
+    const angleStep = (2 * Math.PI) / totalPopups; // Divide circle evenly
+    const startAngle = -Math.PI / 2; // Start at top (12 o'clock position)
+
+    newPopups.forEach((popup, index) => {
+      const angle = startAngle + index * angleStep;
+      popup.position = {
+        x: Math.cos(angle) * radius,
+        y: Math.sin(angle) * radius
+      };
+    });
 
     const startDelayMs = 0;
     const betweenBubblesMs = 500;
@@ -158,12 +172,12 @@ export default function TravelGlobe() {
       }
       setAvatarActivity(null);
     }, 10000); // Stop after 10 seconds for demo
-    
+
     // Check if this matches any known destination
     const destination = POPULAR_DESTINATIONS.find(
       (dest: { lat: number; lon: number; }) => Math.abs(dest.lat - lat) < 0.1 && Math.abs(dest.lon - lon) < 0.1
     );
-    
+
     // Set location name if found, otherwise show coordinates
     if (destination) {
       setCurrentLocation((destination as { name: string }).name);
@@ -186,10 +200,10 @@ export default function TravelGlobe() {
       }
       setAvatarActivity(null);
 
-      const destinationData = { 
-        lat: destination.lat, 
-        lon: destination.lon, 
-        name: destination.name 
+      const destinationData = {
+        lat: destination.lat,
+        lon: destination.lon,
+        name: destination.name
       };
 
       if (skipItinerary) {
@@ -209,14 +223,14 @@ export default function TravelGlobe() {
       setGeneratedItinerary(itinerary);
       setItineraryFrom(currentLocation);
       setItineraryTo(dest.name);
-      
+
       // Start the travel
       setTargetLat(dest.lat);
       setTargetLon(dest.lon);
       setIsMoving(true);
       setShowItinerary(false);
       setPendingDestination(null);
-      
+
       // Switch to itinerary tab
       setActiveTab("itinerary");
     }
@@ -241,23 +255,23 @@ export default function TravelGlobe() {
     popupTimeoutsRef.current.forEach((t) => clearTimeout(t));
     popupTimeoutsRef.current = [];
     popups.current = [];
-    
+
     // Clear any existing lottery timeout
     if (lotteryTimeoutRef.current) {
       clearTimeout(lotteryTimeoutRef.current);
     }
-    
+
     setIsLotteryActive(true);
-    
+
     // Set final destination as fixed
     const randomIndex = Math.floor(Math.random() * POPULAR_DESTINATIONS.length);
-    const finalDestination = POPULAR_DESTINATIONS[0]; 
-    
+    const finalDestination = POPULAR_DESTINATIONS[0];
+
     // Lottery wheel animation - cycle through destinations
     let cycles = 0;
     const maxCycles = 15; // Total number of cycles
     let currentIndex = Math.floor(Math.random() * POPULAR_DESTINATIONS.length); // Start from random position
-    
+
     const cycleNext = () => {
       // Stop condition check first
       if (cycles >= maxCycles) {
@@ -265,10 +279,10 @@ export default function TravelGlobe() {
         lotteryTimeoutRef.current = setTimeout(() => {
           setIsLotteryActive(false);
           setLotteryDestination("");
-          const destinationData = { 
-            lat: finalDestination.lat, 
-            lon: finalDestination.lon, 
-            name: finalDestination.name 
+          const destinationData = {
+            lat: finalDestination.lat,
+            lon: finalDestination.lon,
+            name: finalDestination.name
           };
           if (skipItinerary) {
             startActualTravel("Skipped itinerary", destinationData);
@@ -281,22 +295,22 @@ export default function TravelGlobe() {
         }, 500);
         return; // Exit the recursion
       }
-      
+
       // On the last cycle, ensure we land on the final destination
       if (cycles === maxCycles - 1) {
         setLotteryDestination(finalDestination.name);
       } else {
         setLotteryDestination(POPULAR_DESTINATIONS[currentIndex].name);
       }
-      
+
       currentIndex = (currentIndex + 1) % POPULAR_DESTINATIONS.length;
       cycles++;
-      
+
       // Gradually slow down the cycling (lottery wheel effect)
       const currentDelay = 50 + (cycles * cycles); // Exponential slowdown
       lotteryTimeoutRef.current = setTimeout(cycleNext, currentDelay);
     };
-    
+
     cycleNext();
   };
 
@@ -361,7 +375,7 @@ export default function TravelGlobe() {
             avatarActivity={avatarActivity}
             popups={popups}
           />
-          
+
           {/* Randomize Button - Bottom Right */}
           <Button
             onClick={randomizeDestination}
@@ -395,7 +409,7 @@ export default function TravelGlobe() {
 
         {/* Sidebar */}
         <div className={`lg:w-96 bg-white/80 backdrop-blur-xl rounded-2xl border border-border shadow-xl overflow-hidden relative flex flex-col ${showItinerary ? 'hidden lg:flex' : ''}`}>
-          
+
           {/* Tab Navigation */}
           <div className="flex border-b-2 border-border bg-white/30 p-2 gap-2">
             <Button
@@ -418,21 +432,21 @@ export default function TravelGlobe() {
               </span>
             </Button>
           </div>
-          
+
           <div className="mx-4 mt-8 pt-6 border-t-2 border-border">
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      id="skip-itinerary"
-                      checked={skipItinerary}
-                      onChange={(e) => setSkipItinerary(e.target.checked)}
-                      className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
-                    />
-                    <label htmlFor="skip-itinerary" className="text-sm text-foreground/80">
-                      Skip itinerary and travel instantly
-                    </label>
-                  </div>
-                </div>
+            <div className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                id="skip-itinerary"
+                checked={skipItinerary}
+                onChange={(e) => setSkipItinerary(e.target.checked)}
+                className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+              />
+              <label htmlFor="skip-itinerary" className="text-sm text-foreground/80">
+                Skip itinerary and travel instantly
+              </label>
+            </div>
+          </div>
           {/* Tab Content */}
           <div className="flex-1 overflow-y-auto p-4 custom-scrollbar">
             {activeTab === "destinations" ? (
@@ -468,19 +482,19 @@ export default function TravelGlobe() {
                   </h3>
                   <ul className="text-xs text-foreground/70 space-y-2">
                     <li className="flex items-start gap-2">
-                      <span>▸</span> 
+                      <span>▸</span>
                       <span>Click anywhere on the globe to travel</span>
                     </li>
                     <li className="flex items-start gap-2">
-                      <span>▸</span> 
+                      <span>▸</span>
                       <span>Drag to rotate the globe</span>
                     </li>
                     <li className="flex items-start gap-2">
-                      <span>▸</span> 
+                      <span>▸</span>
                       <span>Scroll to zoom in/out</span>
                     </li>
                     <li className="flex items-start gap-2">
-                      <span>▸</span> 
+                      <span>▸</span>
                       <span>Choose a destination from the list</span>
                     </li>
                   </ul>

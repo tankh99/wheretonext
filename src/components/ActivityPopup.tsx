@@ -1,6 +1,6 @@
 "use client";
 
-import React from 'react';
+import React, { useState } from 'react';
 
 interface ActivityPopupProps {
   content: string;
@@ -9,7 +9,9 @@ interface ActivityPopupProps {
   onClose?: () => void;
 }
 
-const ActivityPopup: React.FC<ActivityPopupProps> = ({ content, type, style, onClose }) => {
+const ActivityPopup: React.FC<ActivityPopupProps> = ({ content, type, style,  onClose }) => {
+  const [error, setError] = useState(false);
+
   return (
     <div
       style={style}
@@ -19,14 +21,36 @@ const ActivityPopup: React.FC<ActivityPopupProps> = ({ content, type, style, onC
         <div className="font-bold text-sm mb-2 text-gray-800">
           {type === 'image' ? '📸 Photo from my trip!' : '🎥 Video from my trip!'}
         </div>
-        <div className="bg-gray-200 h-24 flex items-center justify-center rounded-md">
-          <span className="text-gray-500 text-xs text-center">{content}</span>
+        <div className="bg-gray-200 h-24 flex items-center justify-center rounded-md overflow-hidden">
+          {error ? (
+            <span className="text-red-500 text-xs">Failed to load</span>
+          ) : type === 'image' ? (
+            <img
+              src={content}
+              alt="Travel memory"
+              className="w-full h-full object-cover"
+              onError={() => setError(true)}
+            />
+          ) : (
+            <video
+              src={content}
+              className="w-full h-full object-cover"
+              autoPlay
+              muted
+              loop
+              playsInline
+              onError={() => setError(true)}
+            >
+              <source src={content} type="video/mp4" />
+              Your browser does not support the video tag.
+            </video>
+          )}
         </div>
       </div>
       {onClose && (
         <button
           onClick={onClose}
-          className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full h-5 w-5 flex items-center justify-center text-xs"
+          className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full h-5 w-5 flex items-center justify-center text-xs hover:bg-red-600"
         >
           &times;
         </button>
