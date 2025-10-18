@@ -7,7 +7,7 @@ export interface AvatarMesh {
 }
 
 export function createAvatar(
-  scene: THREE.Scene,
+  parent: THREE.Object3D,
   position: THREE.Vector3,
   color: string = "#4A90E2",
   scale: number = 0.03
@@ -54,7 +54,7 @@ export function createAvatar(
   // Position and orient the avatar
   updateAvatarPosition(group, position);
 
-  scene.add(group);
+  parent.add(group);
 
   return {
     group,
@@ -86,8 +86,8 @@ export function animateAvatar(avatarMesh: AvatarMesh, isMoving: boolean) {
   }
 }
 
-export function disposeAvatar(scene: THREE.Scene, avatarMesh: AvatarMesh) {
-  scene.remove(avatarMesh.group);
+export function disposeAvatar(parent: THREE.Object3D, avatarMesh: AvatarMesh) {
+  parent.remove(avatarMesh.group);
   
   avatarMesh.group.traverse((object) => {
     if (object instanceof THREE.Mesh) {

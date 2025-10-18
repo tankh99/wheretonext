@@ -33,6 +33,17 @@ export default function Globe({
 }: GlobeProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const avatarMeshRef = useRef<AvatarMesh | null>(null);
+  const controlsRef = useRef<OrbitControls | null>(null);
+  const targetPositionRef = useRef<THREE.Vector3 | null>(null);
+  
+  // Use refs for callbacks to avoid recreating the scene
+  const onGlobeClickRef = useRef(onGlobeClick);
+  const onAvatarArrivedRef = useRef(onAvatarArrived);
+  
+  useEffect(() => {
+    onGlobeClickRef.current = onGlobeClick;
+    onAvatarArrivedRef.current = onAvatarArrived;
+  }, [onGlobeClick, onAvatarArrived]);
 
   const {position: avatarPosition, isMoving} = useAvatarMovement({
     startLat: avatarLat,
@@ -43,6 +54,7 @@ export default function Globe({
     radius: 1.02, // Slightly above globe surface
   });
 
+  // Setup scene only once on mount
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
@@ -107,25 +119,28 @@ export default function Globe({
       }
     );
 
-    // Create avatar
-    const avatar = createAvatar(scene, avatarPosition, avatarColor);
+    // Create avatar as a child of the Earth mesh so it rotates with the globe
+    // Initial position will be updated in separate effect
+    const avatar = createAvatar(earthMesh, new THREE.Vector3(0, 1.02, 0), avatarColor);
     avatarMeshRef.current = avatar;
 
     // Add orbit controls
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
     controls.enablePan = false;
     controls.minDistance = 1.5;
     controls.maxDistance = 6;
-    controls.autoRotate = true;
-    controls.autoRotateSpeed = 0.3;
+    controls.autoRotate = false; // Disabled auto-rotation
+    controls.autoRotateSpeed = 0;
+    controlsRef.current = controls;
 
     // Handle globe clicks
     const raycaster = new THREE.Raycaster();
     const mouse = new THREE.Vector2();
 
     const handleClick = (event: MouseEvent) => {
-      if (!onGlobeClick) return;
+      if (!onGlobeClickRef.current) return;
 
       const rect = container.getBoundingClientRect();
       mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
@@ -136,13 +151,25 @@ export default function Globe({
 
       if (intersects.length > 0) {
         const point = intersects[0].point;
-        const normalized = point.clone().normalize();
         
-        // Convert to lat/lon
-        const lat = 90 - Math.acos(normalized.y) * (180 / Math.PI);
-        const lon = ((270 + Math.atan2(normalized.x, normalized.z) * (180 / Math.PI)) % 360) - 180;
+        // Convert world space point to Earth's local space
+        // since the avatar is a child of the Earth mesh
+        const localPoint = earthMesh.worldToLocal(point.clone());
+        const normalized = localPoint.normalize();
         
-        onGlobeClick(lat, lon);
+        // Convert to lat/lon using the same formula as latLonToVector3
+        // phi: angle from north pole (0 to 180 degrees)
+        // theta: angle from prime meridian (-180 to 180 degrees)
+        const phi = Math.acos(normalized.y); // 0 to PI
+        const theta = Math.atan2(normalized.z, -normalized.x); // -PI to PI
+        
+        const lat = 90 - (phi * 180 / Math.PI); // Convert phi to latitude
+        const lon = (theta * 180 / Math.PI) - 180; // Convert theta to longitude
+        
+        // Store the target position for camera centering
+        targetPositionRef.current = localPoint.clone();
+        
+        onGlobeClickRef.current(lat, lon);
       }
     };
 
@@ -152,14 +179,43 @@ export default function Globe({
     let animationFrameId = 0;
     const animate = () => {
       animationFrameId = requestAnimationFrame(animate);
-      
-      if (!isMoving) {
-        earthMesh.rotation.y += 0.001; // gentle auto-rotation when not moving
-      }
 
       // Animate avatar
       if (avatarMeshRef.current) {
         animateAvatar(avatarMeshRef.current, isMoving);
+      }
+
+      // Always keep camera centered on avatar position
+      if (avatarMeshRef.current) {
+        // Get avatar's world position
+        const avatarWorldPos = new THREE.Vector3();
+        avatarMeshRef.current.group.getWorldPosition(avatarWorldPos);
+        
+        // Smoothly lerp the camera orbit target to follow the avatar
+        controls.target.lerp(avatarWorldPos, 0.1);
+        
+        // Calculate proper camera position relative to sphere
+        // The "up" direction for the camera should be the normal from globe center
+        const surfaceNormal = avatarWorldPos.clone().normalize();
+        
+        // Get current camera offset from target in spherical terms
+        const currentOffset = camera.position.clone().sub(controls.target);
+        const currentDistance = currentOffset.length();
+        
+        // Calculate ideal camera position: above the avatar looking down
+        // Position camera along the surface normal (above the location)
+        const idealDistance = 2.5; // Distance from surface
+        const idealCameraPos = avatarWorldPos.clone().add(
+          surfaceNormal.multiplyScalar(idealDistance)
+        );
+        
+        // Smoothly move camera to ideal position
+        camera.position.lerp(idealCameraPos, 0.05);
+        
+        // Update camera's up vector to match the surface normal
+        // This keeps the camera oriented correctly relative to the globe
+        const targetUp = avatarWorldPos.clone().normalize();
+        camera.up.lerp(targetUp, 0.1);
       }
       
       controls.update();
@@ -187,7 +243,7 @@ export default function Globe({
       container.removeEventListener("click", handleClick);
       
       if (avatarMeshRef.current) {
-        disposeAvatar(scene, avatarMeshRef.current);
+        disposeAvatar(earthMesh, avatarMeshRef.current);
         avatarMeshRef.current = null;
       }
       
@@ -199,7 +255,8 @@ export default function Globe({
         container.removeChild(renderer.domElement);
       }
     };
-  }, [onGlobeClick, isMoving, avatarColor, avatarPosition]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [avatarColor]); // Only recreate scene if color changes (callbacks use refs)
 
   // Update avatar position when it changes
   useEffect(() => {
