@@ -15,60 +15,60 @@ export function createAvatar(
   const group = new THREE.Group();
   group.scale.set(scale, scale, scale);
 
-  // Body - capsule with futuristic glow
+  // Body - capsule with futuristic glow (inverted)
   const bodyGeometry = new THREE.CapsuleGeometry(0.3, 0.6, 8, 16);
   const bodyMaterial = new THREE.MeshStandardMaterial({ 
-    color,
-    emissive: color,
-    emissiveIntensity: 0.4,
-    metalness: 0.6,
-    roughness: 0.3
+    color: "#ffffff", // White body
+    metalness: 0.1,
+    roughness: 0.8
   });
   const body = new THREE.Mesh(bodyGeometry, bodyMaterial);
-  body.position.y = 0.5;
+  body.position.y = -0.5; // Move body down
+  body.rotation.x = Math.PI; // Invert the body
   body.castShadow = true;
   group.add(body);
 
-  // Head with glow
+  // Head with glow (inverted)
   const headGeometry = new THREE.SphereGeometry(0.35, 16, 16);
   const headMaterial = new THREE.MeshStandardMaterial({ 
-    color,
-    emissive: color,
-    emissiveIntensity: 0.4,
-    metalness: 0.6,
-    roughness: 0.3
+    color: "#ffffff", // White head
+    metalness: 0.1,
+    roughness: 0.8
   });
   const head = new THREE.Mesh(headGeometry, headMaterial);
-  head.position.set(0, 1.3, 0);
+  head.position.set(0, -1.3, 0); // Move head above body (inverted)
+  head.rotation.x = Math.PI; // Invert the head
   head.castShadow = true;
   group.add(head);
 
-  // Eyes with futuristic glow
+  // Eyes with futuristic glow (inverted)
   const eyeGeometry = new THREE.SphereGeometry(0.08, 8, 8);
   const eyeMaterial = new THREE.MeshStandardMaterial({ 
-    color: "#86c0d5",
-    emissive: "#86c0d5",
-    emissiveIntensity: 1.0
+    color: "#000000", // Black eyes
+    metalness: 0.2,
+    roughness: 0.8
   });
   
   const leftEye = new THREE.Mesh(eyeGeometry, eyeMaterial);
-  leftEye.position.set(-0.15, 1.4, 0.3);
+  leftEye.position.set(-0.15, -1.4, 0.3); // Inverted position
+  leftEye.rotation.x = Math.PI; // Invert the eye
   group.add(leftEye);
 
   const rightEye = new THREE.Mesh(eyeGeometry, eyeMaterial);
-  rightEye.position.set(0.15, 1.4, 0.3);
+  rightEye.position.set(0.15, -1.4, 0.3); // Inverted position
+  rightEye.rotation.x = Math.PI; // Invert the eye
   group.add(rightEye);
 
-  // Simple smile
+  // Simple smile (inverted)
   const smileGeometry = new THREE.TorusGeometry(0.12, 0.03, 8, 16, Math.PI);
   const smileMaterial = new THREE.MeshStandardMaterial({ 
-    color: "#86c0d5",
-    emissive: "#86c0d5",
-    emissiveIntensity: 0.8
+    color: "#000000", // Black smile
+    metalness: 0.2,
+    roughness: 0.8
   });
   const smile = new THREE.Mesh(smileGeometry, smileMaterial);
-  smile.position.set(0, 1.15, 0.32);
-  smile.rotation.set(0, 0, 0);
+  smile.position.set(0, -1.15, 0.32); // Inverted position
+  smile.rotation.set(0, 0, 0); // Keep smile curving upwards
   group.add(smile);
 
   // Position and orient the avatar
@@ -99,9 +99,9 @@ export function animateAvatar(avatarMesh: AvatarMesh, isMoving: boolean) {
   if (isMoving) {
     avatarMesh.animationTime += 0.1;
     const bobAmount = Math.sin(avatarMesh.animationTime) * 0.05;
-    avatarMesh.body.position.y = 0.5 + bobAmount;
+    avatarMesh.body.position.y = -0.5 + bobAmount; // Adjusted for inverted avatar
   } else {
-    avatarMesh.body.position.y = 0.5;
+    avatarMesh.body.position.y = -0.5; // Adjusted for inverted avatar
     avatarMesh.animationTime = 0;
   }
 }
