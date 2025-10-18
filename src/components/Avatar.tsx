@@ -67,8 +67,8 @@ export function createAvatar(
     emissiveIntensity: 0.8
   });
   const smile = new THREE.Mesh(smileGeometry, smileMaterial);
-  smile.position.set(0, 1.0, 0.32);
-  smile.rotation.set(0, 0, Math.PI);
+  smile.position.set(0, 0.5, 0.32);
+  smile.rotation.set(0, 0, 0);
   group.add(smile);
 
   // Position and orient the avatar

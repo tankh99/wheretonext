@@ -401,8 +401,12 @@ export default function Globe({
           const avatarWorldPos = new THREE.Vector3();
           avatarMeshRef.current.group.getWorldPosition(avatarWorldPos);
 
-          // Very slowly lerp the camera orbit target to follow the avatar (slow cinematic panning)
-          controls.target.lerp(avatarWorldPos, 0.02);
+          // Add a slight offset to the target to look slightly above the avatar's center
+          const targetOffset = avatarWorldPos.clone().normalize().multiplyScalar(0.1);
+          const cameraTarget = avatarWorldPos.clone().add(targetOffset);
+
+          // Very slowly lerp the camera orbit target to follow the avatar
+          controls.target.lerp(cameraTarget, 0.02);
 
           // Calculate surface normal (direction from globe center to avatar)
           const surfaceNormal = avatarWorldPos.clone().normalize();
@@ -412,16 +416,15 @@ export default function Globe({
 
           // Calculate ideal camera position: maintain distance but follow avatar around globe
           // Position camera along the surface normal at the user's chosen distance
-          const idealCameraPos = avatarWorldPos
+          const idealCameraPos = cameraTarget
             .clone()
             .add(surfaceNormal.clone().multiplyScalar(currentDistance));
 
           // Slowly move camera to follow avatar around the globe (preserves zoom distance)
           camera.position.lerp(idealCameraPos, 0.02);
 
-          // Update camera's up vector to match the surface normal (slow rotation)
-          // This keeps the camera oriented correctly relative to the globe
-          const targetUp = avatarWorldPos.clone().normalize();
+          // Update camera's up vector to ensure it's always "up" relative to the avatar's orientation
+          const targetUp = surfaceNormal;
           camera.up.lerp(targetUp, 0.1);
         }
       }
