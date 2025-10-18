@@ -22,6 +22,7 @@ interface GlobeProps {
   avatarColor?: string;
   onAvatarArrived?: (lat: number, lon: number) => void;
   onGlobeClick?: (lat: number, lon: number) => void;
+  avatarActivity?: string | null;
 }
 
 export default function Globe({
@@ -32,6 +33,7 @@ export default function Globe({
   avatarColor = "#4A90E2",
   onAvatarArrived,
   onGlobeClick,
+  avatarActivity,
 }: GlobeProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const avatarMeshRef = useRef<AvatarMesh | null>(null);
@@ -43,7 +45,13 @@ export default function Globe({
   const isDraggingRef = useRef(false);
   const isUserInteractingRef = useRef(false);
   const mouseDownPosRef = useRef<THREE.Vector2 | null>(null);
+  const [speechBubble, setSpeechBubble] = useState<{x: number; y: number; text: string} | null>(null);
+  const avatarActivityRef = useRef(avatarActivity);
   
+  useEffect(() => {
+    avatarActivityRef.current = avatarActivity;
+  }, [avatarActivity]);
+
   // Use refs for callbacks to avoid recreating the scene
   const onGlobeClickRef = useRef(onGlobeClick);
   const onAvatarArrivedRef = useRef(onAvatarArrived);
@@ -73,7 +81,7 @@ export default function Globe({
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.shadowMap.enabled = true;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.5;
+    renderer.toneMappingExposure = 0.8; // Increased exposure for a brighter look
     container.appendChild(renderer.domElement);
 
     // Setup scene
@@ -118,10 +126,13 @@ export default function Globe({
     camera.position.set(0, 0, 3);
 
     // Cinematic Lighting with red and blue tones
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.5); // Adjusted for sky
-    const dirLight = new THREE.DirectionalLight(0xffffff, 1); // Adjusted for sky
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.7); // Upped intensity
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.5); // Upped intensity
     dirLight.position.set(5, 3, 5);
     dirLight.castShadow = true;
+    
+    // Add a hemisphere light for a soft, ambient glow
+    const hemisphereLight = new THREE.HemisphereLight(0x86c0d5, 0x544284, 0.5);
     
     // Add colored accent lights for futuristic effect
     const blueLight = new THREE.PointLight(0x86c0d5, 0.8, 10);
@@ -131,6 +142,7 @@ export default function Globe({
     
     scene.add(ambientLight);
     scene.add(dirLight);
+    scene.add(hemisphereLight);
     // The colored lights might be too much with the sky, let's remove them for now.
     // scene.add(blueLight);
     // scene.add(redLight);
@@ -290,6 +302,21 @@ export default function Globe({
         animateAvatar(avatarMeshRef.current, isMoving);
       }
 
+      // Update speech bubble position
+      if (avatarActivityRef.current && avatarMeshRef.current && container) {
+        const avatarWorldPos = new THREE.Vector3();
+        avatarMeshRef.current.group.getWorldPosition(avatarWorldPos);
+        
+        // Project 3D position to 2D screen coordinates
+        const screenPos = avatarWorldPos.clone().project(camera);
+        const x = (screenPos.x * 0.5 + 0.5) * container.clientWidth;
+        const y = (-screenPos.y * 0.5 + 0.5) * container.clientHeight;
+        
+        setSpeechBubble({ x, y, text: avatarActivityRef.current });
+      } else {
+        setSpeechBubble(null);
+      }
+
       // Keep camera focused on avatar with slow, cinematic panning
       if (avatarMeshRef.current && (isMoving || !isUserInteractingRef.current)) {
         // Get avatar's world position
@@ -373,6 +400,19 @@ export default function Globe({
 
   return (
     <div className="w-full h-full relative" ref={containerRef}>
+      {/* Speech Bubble */}
+      {speechBubble && (
+        <div
+          className="speech-bubble"
+          style={{
+            left: speechBubble.x,
+            top: speechBubble.y,
+          }}
+        >
+          {speechBubble.text}
+        </div>
+      )}
+
       {/* Futuristic corner decorations */}
       <div
         className="absolute top-4 left-4 w-12 h-12 border-t-2 border-l-2 border-[#86c0d5] 

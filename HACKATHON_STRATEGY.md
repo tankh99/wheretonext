@@ -2,6 +2,10 @@
 
 This document outlines a strategy for winning the Cursor Hackathon Singapore, including sponsor prioritization and a general plan for success.
 
+### Our Vision
+
+Our vision for the competition is to create an application that allows users to simulate travelling to a different country, and then generate images and videos of their time there. This concept aligns well with our high-priority sponsors, particularly DeepMind (Gemini API) for generating travel itineraries and narratives, and Fal.AI for generating the visual content.
+
 ### Sponsor Prioritization
 
 The key to maximizing our chances of winning a prize is to strategically target sponsors. Based on the prize pools and challenges, here is a recommended prioritization:

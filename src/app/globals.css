@@ -129,3 +129,43 @@ body {
     @apply bg-background text-foreground;
   }
 }
+
+@tailwind utilities;
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/* Custom Speech Bubble Style */
+.speech-bubble {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(8px);
+  border-radius: 20px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: bold;
+  color: #3f3d56;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  transform: translate(-50%, -150%);
+  pointer-events: none;
+  z-index: 20;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  white-space: nowrap;
+}
+
+.speech-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border: 10px solid transparent;
+  border-top-color: rgba(255, 255, 255, 0.9);
+  border-bottom: 0;
+  margin-left: -10px;
+  margin-bottom: -9px;
+}

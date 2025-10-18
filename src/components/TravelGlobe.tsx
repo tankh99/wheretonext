@@ -4,9 +4,23 @@ import {useState, useRef, useEffect} from "react";
 import Globe from "./Globe";
 import {POPULAR_DESTINATIONS} from "@/utils/globeUtils";
 import {useTravelMusic} from "@/hooks/useTravelMusic";
+import {useArrivedSoundEffect} from "@/hooks/useArrivedSoundEffect";
 import TripItinerary from "./TripItinerary";
 import { Button } from "./ui/button";
 import MarkdownBlock from "./MarkdownBlock";
+
+const ACTIVITY_MESSAGES = [
+  "Eating...",
+  "Walking...",
+  "Swimming at the beach...",
+  "Partying...",
+  "Meeting new people...",
+  "Trying local coffee...",
+  "Visiting museums...",
+  "Taking photos...",
+  "Getting lost (in a good way)...",
+  "Enjoying the view...",
+];
 
 export default function TravelGlobe() {
   // For now, use local state. Later we'll integrate with Convex
@@ -19,6 +33,9 @@ export default function TravelGlobe() {
   const [isLotteryActive, setIsLotteryActive] = useState(false);
   const [lotteryDestination, setLotteryDestination] = useState("");
   const lotteryTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const [avatarActivity, setAvatarActivity] = useState<string | null>(null);
+  const activityIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const stopActivityTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   
   // Itinerary generation states
   const [showItinerary, setShowItinerary] = useState(false);
@@ -34,6 +51,9 @@ export default function TravelGlobe() {
   // Sidebar tab state
   const [activeTab, setActiveTab] = useState<"destinations" | "itinerary">("destinations");
 
+  // Sound effects
+  const {playSound: playArrivedSound} = useArrivedSoundEffect(0.4);
+
   // Travel music - plays when moving, during lottery, or when planning trip
   useTravelMusic({ 
     isPlaying: isMoving || isLotteryActive || showItinerary,
@@ -42,6 +62,13 @@ export default function TravelGlobe() {
 
   const handleGlobeClick = (lat: number, lon: number) => {
     if (!isMoving && !showItinerary) {
+      // Stop activity bubbles when a new destination is clicked
+      if (activityIntervalRef.current) {
+        clearInterval(activityIntervalRef.current);
+        activityIntervalRef.current = null;
+      }
+      setAvatarActivity(null);
+      
       // Check if this matches any known destination
       const destination = POPULAR_DESTINATIONS.find(
         dest => Math.abs(dest.lat - lat) < 0.1 && Math.abs(dest.lon - lon) < 0.1
@@ -64,6 +91,34 @@ export default function TravelGlobe() {
     setTargetLon(undefined);
     setIsMoving(false);
     
+    // Play sound effect
+    playArrivedSound();
+
+    // Start activity bubbles
+    let activityIndex = 0;
+    setAvatarActivity(ACTIVITY_MESSAGES[activityIndex]);
+
+    if (activityIntervalRef.current) {
+      clearInterval(activityIntervalRef.current);
+    }
+    if (stopActivityTimeoutRef.current) {
+      clearTimeout(stopActivityTimeoutRef.current);
+    }
+
+    activityIntervalRef.current = setInterval(() => {
+      activityIndex = (activityIndex + 1) % ACTIVITY_MESSAGES.length;
+      setAvatarActivity(ACTIVITY_MESSAGES[activityIndex]);
+    }, 2500); // Change activity every 2.5 seconds
+
+    // Stop activities after a short period
+    stopActivityTimeoutRef.current = setTimeout(() => {
+      if (activityIntervalRef.current) {
+        clearInterval(activityIntervalRef.current);
+        activityIntervalRef.current = null;
+      }
+      setAvatarActivity(null);
+    }, 10000); // Stop after 10 seconds for demo
+    
     // Check if this matches any known destination
     const destination = POPULAR_DESTINATIONS.find(
       dest => Math.abs(dest.lat - lat) < 0.1 && Math.abs(dest.lon - lon) < 0.1
@@ -79,6 +134,13 @@ export default function TravelGlobe() {
 
   const travelToDestination = (destination: typeof POPULAR_DESTINATIONS[0]) => {
     if (!isMoving && !showItinerary) {
+      // Stop activity bubbles when a new destination is selected
+      if (activityIntervalRef.current) {
+        clearInterval(activityIntervalRef.current);
+        activityIntervalRef.current = null;
+      }
+      setAvatarActivity(null);
+
       // Show itinerary before traveling
       setPendingDestination({ 
         lat: destination.lat, 
@@ -115,6 +177,13 @@ export default function TravelGlobe() {
 
   const randomizeDestination = () => {
     if (isMoving || isLotteryActive) return;
+
+    // Stop activity bubbles when randomizing
+    if (activityIntervalRef.current) {
+      clearInterval(activityIntervalRef.current);
+      activityIntervalRef.current = null;
+    }
+    setAvatarActivity(null);
     
     // Clear any existing lottery timeout
     if (lotteryTimeoutRef.current) {
@@ -175,6 +244,12 @@ export default function TravelGlobe() {
       if (lotteryTimeoutRef.current) {
         clearTimeout(lotteryTimeoutRef.current);
       }
+      if (activityIntervalRef.current) {
+        clearInterval(activityIntervalRef.current);
+      }
+      if (stopActivityTimeoutRef.current) {
+        clearTimeout(stopActivityTimeoutRef.current);
+      }
     };
   }, []);
 
@@ -215,6 +290,7 @@ export default function TravelGlobe() {
             avatarColor="#3f3d56" // Dark slate blue avatar
             onAvatarArrived={handleAvatarArrived}
             onGlobeClick={handleGlobeClick}
+            avatarActivity={avatarActivity}
           />
           
           {/* Randomize Button - Bottom Right */}
