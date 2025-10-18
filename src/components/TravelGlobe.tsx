@@ -371,7 +371,7 @@ export default function TravelGlobe() {
             </Button>
           </div>
           
-          <div className="mt-8 pt-6 border-t-2 border-border">
+          <div className="mx-4 mt-8 pt-6 border-t-2 border-border">
                   <div className="flex items-center gap-2">
                     <input
                       type="checkbox"
