@@ -7,6 +7,7 @@ import { api } from "../../../../convex/_generated/api";
 import SelectBox from "../../../components/SelectBox";
 import OnboardingButton from "../../../components/OnboardingButton";
 import AvatarSpeech from "../../../components/AvatarSpeech";
+import { getSessionUserId } from "../../../utils/userId";
 
 const travelStyles = [
   { id: "solo", label: "Solo", emoji: "🧳" },
@@ -34,7 +35,7 @@ export default function TravelStylePage() {
       sessionStorage.setItem('travelStyle', selectedStyle);
       
       await savePreferences({
-        userId: "user-1", // For now, using a static user ID
+        userId: getSessionUserId(),
         travelStyle: selectedStyle,
         travelMoods: [], // Will be filled in the next step
       });

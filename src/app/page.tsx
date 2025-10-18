@@ -4,14 +4,15 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
-import TravelGlobe from "../components/TravelGlobe"; 
+import TravelGlobe from "../components/TravelGlobe";
+import { getSessionUserId } from "../utils/userId"; 
 
 export default function Home() {
   const router = useRouter();
   const [isChecking, setIsChecking] = useState(true);
   
   const currentAvatar = useQuery(api.avatars.getCurrentAvatar, {
-    userId: "user-1"
+    userId: getSessionUserId()
   });
 
   useEffect(() => {

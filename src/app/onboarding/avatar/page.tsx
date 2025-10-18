@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useMutation } from "convex/react";
 import { api } from "../../../../convex/_generated/api";
 import OnboardingButton from "../../../components/OnboardingButton";
+import { getSessionUserId } from "../../../utils/userId";
  
 export default function AvatarPage() {
   const router = useRouter();
@@ -69,6 +70,28 @@ export default function AvatarPage() {
     setError(null);
 
     try {
+      // If selectedFile is a string (cute avatar), skip upload and go directly to avatar creation
+      if (typeof selectedFile === 'string') {
+        const userId = getSessionUserId();
+        const avatar = await createAvatarMutation({
+          userId: userId,
+          name: `User ${userId.slice(0, 8)}`,
+          latitude: 0,
+          longitude: 0,
+          color: "#4A90E2",
+        });
+
+        // Update avatar with image URL
+        await updateAvatarImage({ 
+          userId: userId,
+          imageUrl: selectedFile 
+        });
+
+        // Navigate to next step
+        router.push('/onboarding/travel-style');
+        return;
+      }
+
       // Generate upload URL
       const uploadUrl = await generateUploadUrl();
       
@@ -81,9 +104,10 @@ export default function AvatarPage() {
       
       const { storageId } = await result.json();
       
+      const userId = getSessionUserId();
       const avatar = await createAvatarMutation({
-        userId: "user-1",
-        name: "User 1",
+        userId: userId,
+        name: `User ${userId.slice(0, 8)}`,
         latitude: 0,
         longitude: 0,
         color: "#4A90E2",
@@ -93,7 +117,7 @@ export default function AvatarPage() {
       
       // Update avatar with image URL
       await updateAvatarImage({ 
-        userId: "user-1", // For now, using a static user ID
+        userId: userId,
         imageUrl: fileUrl 
       });
 

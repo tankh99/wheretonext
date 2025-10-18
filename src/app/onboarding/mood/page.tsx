@@ -7,6 +7,7 @@ import { api } from "../../../../convex/_generated/api";
 import SelectBox from "../../../components/SelectBox";
 import OnboardingButton from "../../../components/OnboardingButton";
 import AvatarSpeech from "@/components/AvatarSpeech";
+import { getSessionUserId } from "../../../utils/userId";
 
 const travelMoods = [
   { id: "nightlife", label: "Nightlife", emoji: "🌃" },
@@ -41,14 +42,13 @@ export default function MoodPage() {
       const travelStyle = sessionStorage.getItem('travelStyle') || 'solo';
       
       await savePreferences({
-        userId: "user-1", // For now, using a static user ID
+        userId: getSessionUserId(),
         travelStyle: travelStyle,
         travelMoods: selectedMoods,
       });
 
       // Clear session storage
       sessionStorage.removeItem('travelStyle');
-
       // Navigate to main app
       router.push('/');
     } catch (error) {
