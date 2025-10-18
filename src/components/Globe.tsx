@@ -3,6 +3,7 @@
 import {useEffect, useRef, useState} from "react";
 import * as THREE from "three";
 import {OrbitControls} from "three/examples/jsm/controls/OrbitControls.js";
+import {Sky} from "three/examples/jsm/objects/Sky.js";
 import {
   createAvatar,
   updateAvatarPosition,
@@ -71,10 +72,41 @@ export default function Globe({
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.shadowMap.enabled = true;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 0.5;
     container.appendChild(renderer.domElement);
 
     // Setup scene
     const scene = new THREE.Scene();
+
+    // Add sky
+    const sky = new Sky();
+    sky.scale.setScalar(1000);
+    scene.add(sky);
+
+    const sun = new THREE.Vector3();
+
+    const effectController = {
+      turbidity: 10,
+      rayleigh: 2,
+      mieCoefficient: 0.005,
+      mieDirectionalG: 0.8,
+      elevation: 5,
+      azimuth: 180,
+    };
+
+    const uniforms = sky.material.uniforms;
+    uniforms["turbidity"].value = effectController.turbidity;
+    uniforms["rayleigh"].value = effectController.rayleigh;
+    uniforms["mieCoefficient"].value = effectController.mieCoefficient;
+    uniforms["mieDirectionalG"].value = effectController.mieDirectionalG;
+
+    const phi = THREE.MathUtils.degToRad(90 - effectController.elevation);
+    const theta = THREE.MathUtils.degToRad(effectController.azimuth);
+
+    sun.setFromSphericalCoords(1, phi, theta);
+
+    uniforms["sunPosition"].value.copy(sun);
 
     // Setup camera
     const camera = new THREE.PerspectiveCamera(
@@ -86,8 +118,8 @@ export default function Globe({
     camera.position.set(0, 0, 3);
 
     // Cinematic Lighting with red and blue tones
-    const ambientLight = new THREE.AmbientLight(0x86c0d5, 0.4);
-    const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.5); // Adjusted for sky
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1); // Adjusted for sky
     dirLight.position.set(5, 3, 5);
     dirLight.castShadow = true;
     
@@ -99,8 +131,9 @@ export default function Globe({
     
     scene.add(ambientLight);
     scene.add(dirLight);
-    scene.add(blueLight);
-    scene.add(redLight);
+    // The colored lights might be too much with the sky, let's remove them for now.
+    // scene.add(blueLight);
+    // scene.add(redLight);
 
     // Create Earth
     const geometry = new THREE.SphereGeometry(1, 12, 12);

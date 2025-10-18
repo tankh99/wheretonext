@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Create a prompt for generating a trip itinerary
-    const prompt = `**Generate a completed travel itinerary for a trip from ${from} to ${to}.**
+    const prompt = `**Generate a completed travel itinerary for a 24hr vacation stay in ${to} **
 
 **Trip Details:**
 - From: ${from} (${fromLat}°, ${fromLon}°)
