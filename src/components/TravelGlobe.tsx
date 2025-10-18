@@ -198,7 +198,7 @@ export default function TravelGlobe() {
         <div className="max-w-7xl mx-auto">
           <h1 className="text-3xl sm:text-5xl font-bold mb-2 bg-gradient-to-r from-[#86c0d5] via-white to-[#a2171d] 
                          bg-clip-text text-transparent animate-pulse" style={{animationDuration: '3s'}}>
-            🌍 CYBERGLOBE EXPLORER
+            🌍 wheretonext?
           </h1>
           <div className="flex items-center gap-4 flex-wrap mt-6">
             <p className="text-sm sm:text-base text-[#86c0d5]/90 font-mono">

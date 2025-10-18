@@ -8,33 +8,39 @@ import TravelGlobe from "../components/TravelGlobe";
 
 export default function Home() {
   const router = useRouter();
-  const [isLoading, setIsLoading] = useState(true);
+  const [isChecking, setIsChecking] = useState(true);
   
-  const hasCompletedOnboarding = useQuery(api.preferences.hasCompletedOnboarding, {
-    userId: "user-1" // For now, using a static user ID
+  const currentAvatar = useQuery(api.avatars.getCurrentAvatar, {
+    userId: "user-1"
   });
 
   useEffect(() => {
-    if (!isLoading && hasCompletedOnboarding === false) {
-      router.push('/onboarding/avatar');
-    } else if (hasCompletedOnboarding === true) {
-      setIsLoading(false);
+    // Wait for the query to finish loading
+    if (currentAvatar === undefined) {
+      // Still loading from Convex
+      return;
     }
-    // console.log(hasCompletedOnboarding)
-  }, [hasCompletedOnboarding, router]);
+    
+    if (currentAvatar === null) {
+      // No avatar exists - redirect to onboarding
+      router.push('/onboarding/avatar');
+    } else {
+      // Avatar exists - show the app
+      setIsChecking(false);
+    }
+  }, [currentAvatar, router]);
 
-  if (isLoading || hasCompletedOnboarding === undefined) {
+  // Show loading while checking or query is loading
+  if (isChecking || currentAvatar === undefined) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-black via-[#0a0a0a] to-[#1a0508] flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#86c0d5] mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading...</p>
+          <p className="text-[#86c0d5] font-mono">Loading...</p>
         </div>
       </div>
     );
   }
 
-  return (
-    <TravelGlobe />
-  );
+  return <TravelGlobe />;
 }

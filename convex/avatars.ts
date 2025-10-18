@@ -9,6 +9,7 @@ export const getCurrentAvatar = query({
       .query("avatars")
       .withIndex("by_user", (q) => q.eq("userId", args.userId))
       .first();
+
     return avatar;
   },
 });
