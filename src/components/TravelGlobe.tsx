@@ -4,6 +4,7 @@ import {useState, useRef, useEffect} from "react";
 import Globe from "./Globe";
 import {POPULAR_DESTINATIONS} from "@/utils/globeUtils";
 import {useTravelMusic} from "@/hooks/useTravelMusic";
+import TripItinerary from "./TripItinerary";
 
 export default function TravelGlobe() {
   // For now, use local state. Later we'll integrate with Convex
@@ -16,6 +17,14 @@ export default function TravelGlobe() {
   const [isLotteryActive, setIsLotteryActive] = useState(false);
   const [lotteryDestination, setLotteryDestination] = useState("");
   const lotteryTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  
+  // Itinerary generation states
+  const [showItinerary, setShowItinerary] = useState(false);
+  const [pendingDestination, setPendingDestination] = useState<{
+    lat: number;
+    lon: number;
+    name: string;
+  } | null>(null);
 
   // Travel music - plays when moving, stops when arrived
   useTravelMusic({ 
@@ -24,10 +33,19 @@ export default function TravelGlobe() {
   });
 
   const handleGlobeClick = (lat: number, lon: number) => {
-    if (!isMoving) {
-      setTargetLat(lat);
-      setTargetLon(lon);
-      setIsMoving(true);
+    if (!isMoving && !showItinerary) {
+      // Check if this matches any known destination
+      const destination = POPULAR_DESTINATIONS.find(
+        dest => Math.abs(dest.lat - lat) < 0.1 && Math.abs(dest.lon - lon) < 0.1
+      );
+      
+      const destName = destination 
+        ? destination.name 
+        : `${lat.toFixed(2)}°, ${lon.toFixed(2)}°`;
+      
+      // Show itinerary before traveling
+      setPendingDestination({ lat, lon, name: destName });
+      setShowItinerary(true);
     }
   };
 
@@ -52,12 +70,30 @@ export default function TravelGlobe() {
   };
 
   const travelToDestination = (destination: typeof POPULAR_DESTINATIONS[0]) => {
-    if (!isMoving) {
-      setTargetLat(destination.lat);
-      setTargetLon(destination.lon);
-      setIsMoving(true);
-      // Don't set location here - wait for arrival
+    if (!isMoving && !showItinerary) {
+      // Show itinerary before traveling
+      setPendingDestination({ 
+        lat: destination.lat, 
+        lon: destination.lon, 
+        name: destination.name 
+      });
+      setShowItinerary(true);
     }
+  };
+
+  const startActualTravel = () => {
+    if (pendingDestination && !isMoving) {
+      setTargetLat(pendingDestination.lat);
+      setTargetLon(pendingDestination.lon);
+      setIsMoving(true);
+      setShowItinerary(false);
+      setPendingDestination(null);
+    }
+  };
+
+  const cancelTravel = () => {
+    setShowItinerary(false);
+    setPendingDestination(null);
   };
 
   const randomizeDestination = () => {
@@ -82,11 +118,17 @@ export default function TravelGlobe() {
     const cycleNext = () => {
       // Stop condition check first
       if (cycles >= maxCycles) {
-        // Final destination reached - pause briefly then start travel
+        // Final destination reached - pause briefly then show itinerary
         lotteryTimeoutRef.current = setTimeout(() => {
           setIsLotteryActive(false);
           setLotteryDestination("");
-          travelToDestination(finalDestination);
+          // Show itinerary instead of immediately traveling
+          setPendingDestination({ 
+            lat: finalDestination.lat, 
+            lon: finalDestination.lon, 
+            name: finalDestination.name 
+          });
+          setShowItinerary(true);
           lotteryTimeoutRef.current = null;
         }, 500);
         return; // Exit the recursion
@@ -299,6 +341,20 @@ export default function TravelGlobe() {
           </div>
         </div>
       </div>
+
+      {/* Trip Itinerary Modal */}
+      {showItinerary && pendingDestination && (
+        <TripItinerary
+          from={currentLocation}
+          to={pendingDestination.name}
+          fromLat={avatarLat}
+          fromLon={avatarLon}
+          toLat={pendingDestination.lat}
+          toLon={pendingDestination.lon}
+          onComplete={startActualTravel}
+          onClose={cancelTravel}
+        />
+      )}
     </div>
   );
 }
