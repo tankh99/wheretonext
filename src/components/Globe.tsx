@@ -13,6 +13,7 @@ import {
 } from "./Avatar";
 import {useAvatarMovement} from "@/hooks/useAvatarMovement";
 import {createWorldTexture} from "@/utils/textureUtils";
+import ActivityPopup from "./ActivityPopup";
 
 interface GlobeProps {
   avatarLat?: number;
@@ -23,6 +24,7 @@ interface GlobeProps {
   onAvatarArrived?: (lat: number, lon: number) => void;
   onGlobeClick?: (lat: number, lon: number) => void;
   avatarActivity?: string | null;
+  popups?: { id: number; type: 'image' | 'video'; content: string }[];
 }
 
 export default function Globe({
@@ -34,6 +36,7 @@ export default function Globe({
   onAvatarArrived,
   onGlobeClick,
   avatarActivity,
+  popups,
 }: GlobeProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const avatarMeshRef = useRef<AvatarMesh | null>(null);
@@ -47,6 +50,8 @@ export default function Globe({
   const mouseDownPosRef = useRef<THREE.Vector2 | null>(null);
   const [speechBubble, setSpeechBubble] = useState<{x: number; y: number; text: string} | null>(null);
   const avatarActivityRef = useRef(avatarActivity);
+  const [popupPositions, setPopupPositions] = useState<{ id: number; x: number; y: number; content: string; type: 'image' | 'video'}[]>([]);
+  const popupsRef = useRef(popups);
   
   useEffect(() => {
     avatarActivityRef.current = avatarActivity;
@@ -317,6 +322,26 @@ export default function Globe({
         setSpeechBubble(null);
       }
 
+      // Update popup positions
+      if (popupsRef.current && popupsRef.current.length > 0 && avatarMeshRef.current && container) {
+        const avatarWorldPos = new THREE.Vector3();
+        avatarMeshRef.current.group.getWorldPosition(avatarWorldPos);
+        const screenPos = avatarWorldPos.clone().project(camera);
+        const baseX = (screenPos.x * 0.5 + 0.5) * container.clientWidth;
+        const baseY = (-screenPos.y * 0.5 + 0.5) * container.clientHeight;
+
+        const radius = 150; // pixels
+        const newPopupPositions = popupsRef.current.map((popup, index) => {
+            const angle = (index / popupsRef.current!.length) * 2 * Math.PI + Date.now() * 0.0001;
+            const x = baseX + radius * Math.cos(angle);
+            const y = baseY + radius * Math.sin(angle);
+            return { ...popup, x, y };
+        });
+        setPopupPositions(newPopupPositions);
+      } else {
+        setPopupPositions([]);
+      }
+
       // Keep camera focused on avatar with slow, cinematic panning
       if (avatarMeshRef.current && (isMoving || !isUserInteractingRef.current)) {
         // Get avatar's world position
@@ -412,6 +437,19 @@ export default function Globe({
           {speechBubble.text}
         </div>
       )}
+
+      {/* Popups */}
+      {popupPositions.map(p => (
+        <ActivityPopup
+          key={p.id}
+          content={p.content}
+          type={p.type}
+          style={{
+            left: p.x,
+            top: p.y,
+          }}
+        />
+      ))}
 
       {/* Futuristic corner decorations */}
       <div
