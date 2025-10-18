@@ -27,7 +27,18 @@ export default function TravelGlobe() {
     setTargetLat(undefined);
     setTargetLon(undefined);
     setIsMoving(false);
-    setCurrentLocation(`${lat.toFixed(2)}°, ${lon.toFixed(2)}°`);
+    
+    // Check if this matches any known destination
+    const destination = POPULAR_DESTINATIONS.find(
+      dest => Math.abs(dest.lat - lat) < 0.1 && Math.abs(dest.lon - lon) < 0.1
+    );
+    
+    // Set location name if found, otherwise show coordinates
+    if (destination) {
+      setCurrentLocation(destination.name);
+    } else {
+      setCurrentLocation(`${lat.toFixed(2)}°, ${lon.toFixed(2)}°`);
+    }
   };
 
   const travelToDestination = (destination: typeof POPULAR_DESTINATIONS[0]) => {
@@ -35,7 +46,7 @@ export default function TravelGlobe() {
       setTargetLat(destination.lat);
       setTargetLon(destination.lon);
       setIsMoving(true);
-      setCurrentLocation(destination.name);
+      // Don't set location here - wait for arrival
     }
   };
 
