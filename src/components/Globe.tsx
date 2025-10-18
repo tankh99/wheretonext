@@ -12,6 +12,7 @@ import {
   type AvatarMesh,
 } from "./Avatar";
 import {useAvatarMovement} from "@/hooks/useAvatarMovement";
+import {useCameraController} from "@/hooks/useCameraController";
 import {createWorldTexture} from "@/utils/textureUtils";
 import ActivityPopup from "./ActivityPopup";
 
@@ -41,6 +42,7 @@ export default function Globe({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const avatarMeshRef = useRef<AvatarMesh | null>(null);
   const controlsRef = useRef<OrbitControls | null>(null);
+  const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const targetPositionRef = useRef<THREE.Vector3 | null>(null);
   const pickingContextRef = useRef<CanvasRenderingContext2D | null>(null);
   const colorToCountryMapRef = useRef<Map<string, string> | null>(null);
@@ -51,30 +53,12 @@ export default function Globe({
   const [speechBubble, setSpeechBubble] = useState<{x: number; y: number; text: string} | null>(null);
   const avatarActivityRef = useRef(avatarActivity);
   const [popupPositions, setPopupPositions] = useState<{ id: number; x: number; y: number; content: string; type: 'image' | 'video'}[]>([]);
-  const [isPanningToEyeLevel, setIsPanningToEyeLevel] = useState(false);
-  const isPanningToEyeLevelRef = useRef(isPanningToEyeLevel);
-  useEffect(() => {
-    isPanningToEyeLevelRef.current = isPanningToEyeLevel;
-  }, [isPanningToEyeLevel]);
-  const targetCameraPositionForPanRef = useRef<THREE.Vector3 | null>(null);
-  const [isInitialPanning, setIsInitialPanning] = useState(true);
-  const isInitialPanningRef = useRef(isInitialPanning);
-  useEffect(() => {
-    isInitialPanningRef.current = isInitialPanning;
-  }, [isInitialPanning]);
   
   useEffect(() => {
     avatarActivityRef.current = avatarActivity;
   }, [avatarActivity]);
 
   // Use refs for callbacks to avoid recreating the scene
-  const onGlobeClickRef = useRef(onGlobeClick);
-  const onAvatarArrivedRef = useRef(onAvatarArrived);
-  
-  useEffect(() => {
-    onGlobeClickRef.current = onGlobeClick;
-    onAvatarArrivedRef.current = onAvatarArrived;
-  }, [onGlobeClick, onAvatarArrived]);
 
   const {position: avatarPosition, isMoving} = useAvatarMovement({
     startLat: avatarLat,
@@ -82,8 +66,8 @@ export default function Globe({
     targetLat,
     targetLon,
     onArrived: (lat, lon) => {
-      if (onAvatarArrivedRef.current) {
-        onAvatarArrivedRef.current(lat, lon);
+      if (onAvatarArrived) {
+        onAvatarArrived(lat, lon);
       }
     },
     radius: 1, // Slightly above globe surface
@@ -93,6 +77,15 @@ export default function Globe({
   useEffect(() => {
     isMovingRef.current = isMoving;
   }, [isMoving]);
+
+  // Camera controller hook
+  const { updateCamera } = useCameraController({
+    cameraRef,
+    controlsRef,
+    avatarMeshRef,
+    avatarPosition,
+    isUserInteractingRef,
+  });
 
   // Setup scene only once on mount
   useEffect(() => {
@@ -148,6 +141,8 @@ export default function Globe({
       1000
     );
     camera.position.set(0, 0, 3);
+    cameraRef.current = camera;
+    console.log('[Globe] Camera ref set:', cameraRef.current);
 
     // Cinematic Lighting with red and blue tones
     const ambientLight = new THREE.AmbientLight(0xffffff, 0.7); // Upped intensity
@@ -217,6 +212,7 @@ export default function Globe({
     controls.autoRotate = false; // Disabled auto-rotation
     controls.autoRotateSpeed = 0;
     controlsRef.current = controls;
+    console.log('[Globe] Controls ref set:', controlsRef.current);
 
     const onInteractionStart = () => {
       isUserInteractingRef.current = true;
@@ -234,7 +230,7 @@ export default function Globe({
     const mouse = new THREE.Vector2();
 
     const handleClick = (event: MouseEvent) => {
-      if (!onGlobeClickRef.current) return;
+      if (!onGlobeClick) return;
 
       const rect = container.getBoundingClientRect();
       mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
@@ -263,7 +259,9 @@ export default function Globe({
         // Store the target position for camera centering
         targetPositionRef.current = localPoint.clone();
         
-        onGlobeClickRef.current(lat, lon);
+        if (onGlobeClick) {
+          onGlobeClick(lat, lon);
+        }
       }
     };
 
@@ -362,92 +360,8 @@ export default function Globe({
         setPopupPositions([]);
       }
 
-      if (isInitialPanningRef.current) {
-        const controls = controlsRef.current;
-        if (controls && avatarPosition.length() > 0.1) {
-            const targetPos = avatarPosition.clone();
-            controls.target.lerp(targetPos, 0.05);
-
-            const surfaceNormal = targetPos.clone().normalize();
-            const idealCameraPos = targetPos.clone().add(surfaceNormal.clone().multiplyScalar(2));
-            camera.position.lerp(idealCameraPos, 0.05);
-            camera.up.lerp(surfaceNormal, 0.05);
-
-            if (controls.target.distanceTo(targetPos) < 0.01) {
-                controls.target.copy(targetPos);
-                camera.position.copy(idealCameraPos);
-                camera.up.copy(surfaceNormal);
-                setIsInitialPanning(false);
-            }
-        }
-    } else if (isPanningToEyeLevelRef.current) {
-        const avatar = avatarMeshRef.current?.group;
-        const controls = controlsRef.current;
-        if (avatar && controls) {
-          if (!targetCameraPositionForPanRef.current) {
-            // Calculate target position once
-            const offset = new THREE.Vector3(0, 0.2, 0.65); // x, y (height), z (distance)
-            targetCameraPositionForPanRef.current = avatar.localToWorld(
-              offset.clone()
-            );
-            controls.enabled = false;
-          }
-
-          const targetPos = targetCameraPositionForPanRef.current;
-          if (targetPos) {
-            camera.position.lerp(targetPos, 0.03);
-
-            const avatarWorldPos = new THREE.Vector3();
-            avatar.getWorldPosition(avatarWorldPos);
-            controls.target.lerp(avatarWorldPos, 0.03);
-
-            const surfaceNormal = avatarWorldPos.clone().normalize();
-            camera.up.lerp(surfaceNormal, 0.03);
-
-            if (camera.position.distanceTo(targetPos) < 0.01) {
-              setIsPanningToEyeLevel(false);
-              targetCameraPositionForPanRef.current = null;
-              controls.enabled = true;
-            }
-          }
-        }
-      } else if (
-        avatarMeshRef.current &&
-        isMovingRef.current
-      ) {
-        const controls = controlsRef.current;
-        if (controls) {
-          // Get avatar's world position
-          const avatarWorldPos = new THREE.Vector3();
-          avatarMeshRef.current.group.getWorldPosition(avatarWorldPos);
-
-          // Add a slight offset to the target to look slightly above the avatar's center
-          const targetOffset = avatarWorldPos.clone().normalize().multiplyScalar(0.1);
-          const cameraTarget = avatarWorldPos.clone().add(targetOffset);
-
-          // Very slowly lerp the camera orbit target to follow the avatar
-          controls.target.lerp(cameraTarget, 0.02);
-
-          // Calculate surface normal (direction from globe center to avatar)
-          const surfaceNormal = avatarWorldPos.clone().normalize();
-
-          // Get current zoom distance (preserve user's zoom level)
-          const currentDistance = camera.position.distanceTo(controls.target);
-
-          // Calculate ideal camera position: maintain distance but follow avatar around globe
-          // Position camera along the surface normal at the user's chosen distance
-          const idealCameraPos = cameraTarget
-            .clone()
-            .add(surfaceNormal.clone().multiplyScalar(currentDistance));
-
-          // Slowly move camera to follow avatar around the globe (preserves zoom distance)
-          camera.position.lerp(idealCameraPos, 0.02);
-
-          // Update camera's up vector to ensure it's always "up" relative to the avatar's orientation
-          const targetUp = surfaceNormal;
-          camera.up.lerp(targetUp, 0.1);
-        }
-      }
+      // Update camera position and target using the camera controller
+      updateCamera();
       
       controls.update();
       renderer.render(scene, camera);
@@ -489,9 +403,14 @@ export default function Globe({
       if (renderer.domElement.parentElement === container) {
         container.removeChild(renderer.domElement);
       }
+
+      // Clear refs to prevent stale references
+      console.log('[Globe] Cleanup - clearing refs');
+      cameraRef.current = null;
+      controlsRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [avatarColor]); // Only recreate scene if color changes (callbacks use refs)
+  }, [containerRef.current, avatarColor]); // Only recreate scene if color changes (callbacks use refs)
 
   // Update avatar position when it changes
   useEffect(() => {
