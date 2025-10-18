@@ -54,6 +54,7 @@ export default function MoodPage() {
       console.error('Failed to save travel moods:', error);
     } finally {
       setIsSaving(false);
+      router.push('/');
     }
   };
 

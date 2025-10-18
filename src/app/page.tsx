@@ -15,11 +15,12 @@ export default function Home() {
   });
 
   useEffect(() => {
-    if (!hasCompletedOnboarding) {
+    if (!isLoading && hasCompletedOnboarding === false) {
       router.push('/onboarding/avatar');
-    } else if (hasCompletedOnboarding) {
+    } else if (hasCompletedOnboarding === true) {
       setIsLoading(false);
     }
+    // console.log(hasCompletedOnboarding)
   }, [hasCompletedOnboarding, router]);
 
   if (isLoading || hasCompletedOnboarding === undefined) {
@@ -33,7 +34,7 @@ export default function Home() {
     );
   }
 
-  return 
+  return (
     <TravelGlobe />
-  ;
+  );
 }

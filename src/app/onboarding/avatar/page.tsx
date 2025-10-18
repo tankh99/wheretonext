@@ -16,7 +16,7 @@ export default function AvatarPage() {
 
   const generateUploadUrl = useMutation(api.avatars.generateUploadUrl);
   const updateAvatarImage = useMutation(api.avatars.updateAvatarImage);
-
+  const createAvatarMutation = useMutation(api.avatars.createAvatar);
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -63,6 +63,13 @@ export default function AvatarPage() {
       
       const { storageId } = await result.json();
       
+      const avatar = await createAvatarMutation({
+        userId: "user-1",
+        name: "User 1",
+        latitude: 0,
+        longitude: 0,
+        color: "#4A90E2",
+      });
       // Get the file URL
       const fileUrl = `${process.env.NEXT_PUBLIC_CONVEX_URL}/api/storage/${storageId}`;
       
