@@ -20,41 +20,41 @@ export async function POST(req: NextRequest) {
     }
 
     // Create a prompt for generating a trip itinerary
-    const prompt = `please help me 
+    const prompt = `**Generate a completed travel itinerary for a trip from ${from} to ${to}.**
 
-Generate a completed and narrative-style travel itinerary for a fictional trip from ${from} to ${to}.
+**Trip Details:**
+- From: ${from} (${fromLat}°, ${fromLon}°)
+- To: ${to} (${toLat}°, ${toLon}°)
 
-From: ${from} (${fromLat}°, ${fromLon}°) To: ${to} (${toLat}°, ${toLon}°)
+**Requirements:**
 
-This itinerary is part of a travel simulation game, so it should feel cute, personal, and story-like — as if a cheerful, adventurous character just came back from their trip and is recounting it. Do not include disclaimers, failure cases, or “suggestions.” Everything should sound like it already happened.
+1. **Trip Overview**
+   - Brief destination description
+   - Total duration (e.g., "3 days 2 nights")
+   - Season/time of year
+   - Estimated budget range
 
-Please include:
+2. **Day-by-Day Itinerary**
+   - Use clear day headings (Day 1, Day 2, etc.)
+   - List activities in chronological order with approximate times
+   - Include: attractions, meals, transportation between locations
+   - Keep descriptions factual and concise
 
-1, Trip Introduction
-    - A short and vivid description of the destination and the vibe of the journey.
-    - Mention the reason or motivation for the trip (e.g., “She wanted to see the floating lanterns she’d read about since childhood.”)
-2. Trip Summary
-    - Total duration of stay (e.g., “1 day 1 night)
-    - Time of year or season described naturally in context
-    - A light, narrative-style budget note (optional — e.g., “She managed to enjoy everything on a cozy backpacker budget.”)
-3. Day-by-Day Itinerary (Narrative Format)
-    - Write in past tense, as if recounting the experience.
-    - Each day should have a short heading (e.g., “Day 2 — Lanterns by the River”)
-    - Include time-specific or sequential details naturally (“In the morning, she wandered through…”, “By sunset, she found herself…”).
-    - Mention sights, small encounters, meals, emotions, and sensory details (sounds, smells, textures).
-    - Keep a warm, cozy, slightly whimsical tone.
-4. Local Food Moments
-    - Mention dishes the character tried, with emotional or descriptive reactions (e.g., “The mango sticky rice was so sweet it made her smile uncontrollably.”)
-    - Little Cultural & Local Touches
-    - Short, endearing details about local customs, greetings, or encounters with locals.
-5. Closing Reflection
-    - A brief reflection on what the character learned, loved most, or wants to return for.
-    -End with a sense of closure or a teaser for the next adventure.
+3. **Practical Information**
+   - Recommended local dishes to try
+   - Basic cultural tips or customs
+   - Transportation notes
 
-Format the output in clean, well-structured Markdown, using:
-    - ## for main sections (Introduction, Day 1, Day 2, etc.)
-    - **Bold** for day headings or important names
-    - Bullets and italics sparingly for variety and emphasis.`;
+4. **Summary**
+   - Key highlights of the trip
+
+**Format:**
+- Use Markdown with ## for day headings
+- Bullet points for activities and lists
+- Bold for location names and time indicators
+- Past tense, as if the trip already happened
+
+Keep it practical, informative, and easy to scan.`;
 
     // Stream the response from OpenAI
     const stream = await openai.chat.completions.create({

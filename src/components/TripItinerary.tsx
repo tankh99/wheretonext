@@ -98,7 +98,7 @@ export default function TripItinerary({
   }, [from, to, fromLat, fromLon, toLat, toLon]);
 
   const handleStartTravel = () => {
-    if (!isGenerating) {
+    if (!isGenerating && itinerary.trim()) {
       onComplete(itinerary);
     }
   };
@@ -194,7 +194,7 @@ export default function TripItinerary({
             </Button>
             <Button
               onClick={handleStartTravel}
-              disabled={isGenerating}
+              disabled={isGenerating || !itinerary.trim()}
               variant="default"
               size="lg"
               className="text-sm sm:text-base disabled:hover:scale-100"

@@ -55,7 +55,7 @@ export default function MarkdownBlock({ text }: P) {
                     </blockquote>
                 ),
                 ul: ({ children }) => (
-                    <ul className="list-disc list-inside my-2 space-y-1">
+                    <ul className="list-disc list-inside my-2 space-y-1 text-white">
                         {children}
                     </ul>
                 ),
