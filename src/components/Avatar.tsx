@@ -25,7 +25,7 @@ export function createAvatar(
     roughness: 0.3
   });
   const body = new THREE.Mesh(bodyGeometry, bodyMaterial);
-  body.position.y = 0.5;
+  body.position.y = 1.15;
   body.castShadow = true;
   group.add(body);
 
@@ -39,7 +39,7 @@ export function createAvatar(
     roughness: 0.3
   });
   const head = new THREE.Mesh(headGeometry, headMaterial);
-  head.position.set(0, 1.3, 0);
+  head.position.set(0, 0.35, 0);
   head.castShadow = true;
   group.add(head);
 
@@ -52,11 +52,11 @@ export function createAvatar(
   });
   
   const leftEye = new THREE.Mesh(eyeGeometry, eyeMaterial);
-  leftEye.position.set(-0.15, 1.4, 0.3);
+  leftEye.position.set(-0.15, 0.25, 0.3);
   group.add(leftEye);
 
   const rightEye = new THREE.Mesh(eyeGeometry, eyeMaterial);
-  rightEye.position.set(0.15, 1.4, 0.3);
+  rightEye.position.set(0.15, 0.25, 0.3);
   group.add(rightEye);
 
   // Simple smile
@@ -67,8 +67,8 @@ export function createAvatar(
     emissiveIntensity: 0.8
   });
   const smile = new THREE.Mesh(smileGeometry, smileMaterial);
-  smile.position.set(0, 1.15, 0.32);
-  smile.rotation.set(0, 0, 0);
+  smile.position.set(0, 1.0, 0.32);
+  smile.rotation.set(0, 0, Math.PI);
   group.add(smile);
 
   // Position and orient the avatar
@@ -84,7 +84,9 @@ export function createAvatar(
 }
 
 export function updateAvatarPosition(group: THREE.Group, position: THREE.Vector3) {
-  group.position.copy(position);
+  const hoverOffset = position.clone().normalize().multiplyScalar(0.01);
+  const hoverPosition = position.clone().add(hoverOffset);
+  group.position.copy(hoverPosition);
 
   // Orient the avatar to stand upright on the globe surface
   const tempObject = new THREE.Object3D();

@@ -52,6 +52,12 @@ export default function Globe({
   const avatarActivityRef = useRef(avatarActivity);
   const [popupPositions, setPopupPositions] = useState<{ id: number; x: number; y: number; content: string; type: 'image' | 'video'}[]>([]);
   const popupsRef = useRef(popups);
+  const [isPanningToEyeLevel, setIsPanningToEyeLevel] = useState(false);
+  const isPanningToEyeLevelRef = useRef(isPanningToEyeLevel);
+  useEffect(() => {
+    isPanningToEyeLevelRef.current = isPanningToEyeLevel;
+  }, [isPanningToEyeLevel]);
+  const targetCameraPositionForPanRef = useRef<THREE.Vector3 | null>(null);
   
   useEffect(() => {
     avatarActivityRef.current = avatarActivity;
@@ -71,9 +77,19 @@ export default function Globe({
     startLon: avatarLon,
     targetLat,
     targetLon,
-    onArrived: onAvatarArrived,
-    radius: 1.02, // Slightly above globe surface
+    onArrived: (lat, lon) => {
+      setIsPanningToEyeLevel(true);
+      if (onAvatarArrivedRef.current) {
+        onAvatarArrivedRef.current(lat, lon);
+      }
+    },
+    radius: 1, // Slightly above globe surface
   });
+
+  const isMovingRef = useRef(isMoving);
+  useEffect(() => {
+    isMovingRef.current = isMoving;
+  }, [isMoving]);
 
   // Setup scene only once on mount
   useEffect(() => {
@@ -185,7 +201,7 @@ export default function Globe({
 
     // Create avatar as a child of the Earth mesh so it rotates with the globe
     // Initial position will be updated in separate effect
-    const avatar = createAvatar(earthMesh, new THREE.Vector3(0, 1.02, 0), avatarColor);
+    const avatar = createAvatar(earthMesh, new THREE.Vector3(0, 1, 0), avatarColor);
     avatarMeshRef.current = avatar;
 
     // Add orbit controls
@@ -344,34 +360,70 @@ export default function Globe({
         setPopupPositions([]);
       }
 
-      // Keep camera focused on avatar with slow, cinematic panning
-      if (avatarMeshRef.current && (isMoving || !isUserInteractingRef.current)) {
-        // Get avatar's world position
-        const avatarWorldPos = new THREE.Vector3();
-        avatarMeshRef.current.group.getWorldPosition(avatarWorldPos);
-        
-        // Very slowly lerp the camera orbit target to follow the avatar (slow cinematic panning)
-        controls.target.lerp(avatarWorldPos, 0.02);
-        
-        // Calculate surface normal (direction from globe center to avatar)
-        const surfaceNormal = avatarWorldPos.clone().normalize();
-        
-        // Get current zoom distance (preserve user's zoom level)
-        const currentDistance = camera.position.distanceTo(controls.target);
-        
-        // Calculate ideal camera position: maintain distance but follow avatar around globe
-        // Position camera along the surface normal at the user's chosen distance
-        const idealCameraPos = avatarWorldPos.clone().add(
-          surfaceNormal.clone().multiplyScalar(currentDistance)
-        );
-        
-        // Slowly move camera to follow avatar around the globe (preserves zoom distance)
-        camera.position.lerp(idealCameraPos, 0.02);
-        
-        // Update camera's up vector to match the surface normal (slow rotation)
-        // This keeps the camera oriented correctly relative to the globe
-        const targetUp = avatarWorldPos.clone().normalize();
-        camera.up.lerp(targetUp, 0.1);
+      if (isPanningToEyeLevelRef.current) {
+        const avatar = avatarMeshRef.current?.group;
+        const controls = controlsRef.current;
+        if (avatar && controls) {
+          if (!targetCameraPositionForPanRef.current) {
+            // Calculate target position once
+            const offset = new THREE.Vector3(0, 0.2, 0.65); // x, y (height), z (distance)
+            targetCameraPositionForPanRef.current = avatar.localToWorld(
+              offset.clone()
+            );
+            controls.enabled = false;
+          }
+
+          const targetPos = targetCameraPositionForPanRef.current;
+          if (targetPos) {
+            camera.position.lerp(targetPos, 0.03);
+
+            const avatarWorldPos = new THREE.Vector3();
+            avatar.getWorldPosition(avatarWorldPos);
+            controls.target.lerp(avatarWorldPos, 0.03);
+
+            const surfaceNormal = avatarWorldPos.clone().normalize();
+            camera.up.lerp(surfaceNormal, 0.03);
+
+            if (camera.position.distanceTo(targetPos) < 0.01) {
+              setIsPanningToEyeLevel(false);
+              targetCameraPositionForPanRef.current = null;
+              controls.enabled = true;
+            }
+          }
+        }
+      } else if (
+        avatarMeshRef.current &&
+        (isMovingRef.current || !isUserInteractingRef.current)
+      ) {
+        const controls = controlsRef.current;
+        if (controls) {
+          // Get avatar's world position
+          const avatarWorldPos = new THREE.Vector3();
+          avatarMeshRef.current.group.getWorldPosition(avatarWorldPos);
+
+          // Very slowly lerp the camera orbit target to follow the avatar (slow cinematic panning)
+          controls.target.lerp(avatarWorldPos, 0.02);
+
+          // Calculate surface normal (direction from globe center to avatar)
+          const surfaceNormal = avatarWorldPos.clone().normalize();
+
+          // Get current zoom distance (preserve user's zoom level)
+          const currentDistance = camera.position.distanceTo(controls.target);
+
+          // Calculate ideal camera position: maintain distance but follow avatar around globe
+          // Position camera along the surface normal at the user's chosen distance
+          const idealCameraPos = avatarWorldPos
+            .clone()
+            .add(surfaceNormal.clone().multiplyScalar(currentDistance));
+
+          // Slowly move camera to follow avatar around the globe (preserves zoom distance)
+          camera.position.lerp(idealCameraPos, 0.02);
+
+          // Update camera's up vector to match the surface normal (slow rotation)
+          // This keeps the camera oriented correctly relative to the globe
+          const targetUp = avatarWorldPos.clone().normalize();
+          camera.up.lerp(targetUp, 0.1);
+        }
       }
       
       controls.update();
@@ -421,7 +473,8 @@ export default function Globe({
   // Update avatar position when it changes
   useEffect(() => {
     if (avatarMeshRef.current) {
-      updateAvatarPosition(avatarMeshRef.current.group, avatarPosition);
+      const raisedPosition = avatarPosition.clone().multiplyScalar(1.00);
+      updateAvatarPosition(avatarMeshRef.current.group, raisedPosition);
     }
   }, [avatarPosition]);
 

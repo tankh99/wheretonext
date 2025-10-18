@@ -27,6 +27,11 @@ export function useAvatarMovement({
     new THREE.Vector3()
   );
 
+  const onArrivedRef = useRef(onArrived);
+  useEffect(() => {
+    onArrivedRef.current = onArrived;
+  }, [onArrived]);
+
   // Initialize position
   useEffect(() => {
     const phi = (90 - startLat) * (Math.PI / 180);
@@ -54,8 +59,8 @@ export function useAvatarMovement({
       if (latDiff < threshold && lonDiff < threshold) {
         // Already at destination, no need to move
         setIsMoving(false);
-        if (onArrived) {
-          onArrived(targetLat, targetLon);
+        if (onArrivedRef.current) {
+          onArrivedRef.current(targetLat, targetLon);
         }
         return;
       }
@@ -71,8 +76,8 @@ export function useAvatarMovement({
       if (!path || path.length < 2) {
         console.warn("Path too short, already at destination");
         setIsMoving(false);
-        if (onArrived) {
-          onArrived(targetLat, targetLon);
+        if (onArrivedRef.current) {
+          onArrivedRef.current(targetLat, targetLon);
         }
         return;
       }
@@ -87,8 +92,8 @@ export function useAvatarMovement({
       if (totalDistance < 0.001) {
         console.warn("Distance too small, already at destination");
         setIsMoving(false);
-        if (onArrived) {
-          onArrived(targetLat, targetLon);
+        if (onArrivedRef.current) {
+          onArrivedRef.current(targetLat, targetLon);
         }
         return;
       }
@@ -109,8 +114,8 @@ export function useAvatarMovement({
           // Ensure we end exactly at the target
           setCurrentPosition(pathRef.current[pathRef.current.length - 1]);
           setIsMoving(false);
-          if (onArrived) {
-            onArrived(targetLat, targetLon);
+          if (onArrivedRef.current) {
+            onArrivedRef.current(targetLat, targetLon);
           }
           return;
         }
@@ -126,8 +131,8 @@ export function useAvatarMovement({
         if (!currentPoint || !nextPoint || isNaN(localProgress)) {
           console.error("Invalid animation state", { currentPoint, nextPoint, localProgress, progress, index, nextIndex });
           setIsMoving(false);
-          if (onArrived) {
-            onArrived(targetLat, targetLon);
+          if (onArrivedRef.current) {
+            onArrivedRef.current(targetLat, targetLon);
           }
           return;
         }
@@ -150,7 +155,7 @@ export function useAvatarMovement({
         cancelAnimationFrame(animationFrameRef.current);
       }
     };
-  }, [targetLat, targetLon, startLat, startLon, speed, radius, onArrived]);
+  }, [targetLat, targetLon, startLat, startLon, speed, radius]);
 
   return {
     position: currentPosition,
