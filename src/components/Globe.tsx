@@ -1,6 +1,6 @@
 "use client";
 
-import {useEffect, useRef} from "react";
+import {useEffect, useRef, useState} from "react";
 import * as THREE from "three";
 import {OrbitControls} from "three/examples/jsm/controls/OrbitControls.js";
 import {
@@ -11,6 +11,7 @@ import {
   type AvatarMesh,
 } from "./Avatar";
 import {useAvatarMovement} from "@/hooks/useAvatarMovement";
+import {createWorldTexture} from "@/utils/textureUtils";
 
 interface GlobeProps {
   avatarLat?: number;
@@ -35,6 +36,12 @@ export default function Globe({
   const avatarMeshRef = useRef<AvatarMesh | null>(null);
   const controlsRef = useRef<OrbitControls | null>(null);
   const targetPositionRef = useRef<THREE.Vector3 | null>(null);
+  const pickingContextRef = useRef<CanvasRenderingContext2D | null>(null);
+  const colorToCountryMapRef = useRef<Map<string, string> | null>(null);
+  const [hoveredCountry, setHoveredCountry] = useState<string | null>(null);
+  const isDraggingRef = useRef(false);
+  const isUserInteractingRef = useRef(false);
+  const mouseDownPosRef = useRef<THREE.Vector2 | null>(null);
   
   // Use refs for callbacks to avoid recreating the scene
   const onGlobeClickRef = useRef(onGlobeClick);
@@ -96,37 +103,35 @@ export default function Globe({
     scene.add(redLight);
 
     // Create Earth
-    const geometry = new THREE.SphereGeometry(1, 64, 64);
-    const textureLoader = new THREE.TextureLoader();
-    textureLoader.setCrossOrigin("anonymous");
-    const earthTextureUrl =
-      "https://threejs.org/examples/textures/planets/earth_atmos_2048.jpg";
-
-    const earthMaterial = new THREE.MeshPhongMaterial({
-      color: 0xffffff, // White color so texture shows its true colors
+    const geometry = new THREE.SphereGeometry(1, 12, 12);
+    const earthMaterial = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      flatShading: true,
     });
     const earthMesh = new THREE.Mesh(geometry, earthMaterial);
     earthMesh.receiveShadow = true;
     scene.add(earthMesh);
 
     let disposed = false;
-    textureLoader.load(
-      earthTextureUrl,
-      (texture) => {
+
+    createWorldTexture()
+      .then(({canvas, pickingCanvas, colorToCountryMap}) => {
         if (!disposed) {
+          const texture = new THREE.CanvasTexture(canvas);
+          texture.needsUpdate = true;
           earthMaterial.map = texture;
-          earthMaterial.color.setHex(0xffffff); // Ensure no color tint
           earthMaterial.needsUpdate = true;
+
+          pickingContextRef.current = pickingCanvas.getContext("2d");
+          colorToCountryMapRef.current = colorToCountryMap;
         }
-      },
-      undefined,
-      () => {
-        // Texture load failed; use a blue-ish earth color as fallback
+      })
+      .catch(() => {
+        // Texture creation failed; use a blue-ish earth color as fallback
         if (!disposed) {
           earthMaterial.color.setHex(0x2244aa);
         }
-      }
-    );
+      });
 
     // Create avatar as a child of the Earth mesh so it rotates with the globe
     // Initial position will be updated in separate effect
@@ -143,6 +148,17 @@ export default function Globe({
     controls.autoRotate = false; // Disabled auto-rotation
     controls.autoRotateSpeed = 0;
     controlsRef.current = controls;
+
+    const onInteractionStart = () => {
+      isUserInteractingRef.current = true;
+    };
+
+    const onInteractionEnd = () => {
+      isUserInteractingRef.current = false;
+    };
+
+    controls.addEventListener("start", onInteractionStart);
+    controls.addEventListener("end", onInteractionEnd);
 
     // Handle globe clicks
     const raycaster = new THREE.Raycaster();
@@ -182,7 +198,54 @@ export default function Globe({
       }
     };
 
-    container.addEventListener("click", handleClick);
+    const handleMouseDown = (event: MouseEvent) => {
+      isDraggingRef.current = false;
+      mouseDownPosRef.current = new THREE.Vector2(event.clientX, event.clientY);
+    };
+
+    const handleMouseMove = (event: MouseEvent) => {
+      if (mouseDownPosRef.current) {
+        const currentMousePos = new THREE.Vector2(event.clientX, event.clientY);
+        if (mouseDownPosRef.current.distanceTo(currentMousePos) > 2) {
+          isDraggingRef.current = true;
+        }
+      }
+
+      if (!pickingContextRef.current || !colorToCountryMapRef.current) return;
+
+      const rect = container.getBoundingClientRect();
+      mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+      mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+      raycaster.setFromCamera(mouse, camera);
+      const intersects = raycaster.intersectObject(earthMesh);
+
+      if (intersects.length > 0) {
+        const uv = intersects[0].uv;
+        if (uv) {
+          const x = Math.floor(uv.x * pickingContextRef.current.canvas.width);
+          const y = Math.floor(uv.y * pickingContextRef.current.canvas.height);
+          const pixel = pickingContextRef.current.getImageData(x, y, 1, 1).data;
+          const color = `rgb(${pixel[0]},${pixel[1]},${pixel[2]})`;
+
+          const country = colorToCountryMapRef.current.get(color);
+          setHoveredCountry(country || null);
+          return;
+        }
+      }
+      setHoveredCountry(null);
+    };
+
+    const handleMouseUp = (event: MouseEvent) => {
+      if (!isDraggingRef.current) {
+        handleClick(event);
+      }
+      mouseDownPosRef.current = null;
+    };
+
+    container.addEventListener("mousedown", handleMouseDown);
+    container.addEventListener("mouseup", handleMouseUp);
+    container.addEventListener("mousemove", handleMouseMove);
 
     // Animation loop
     let animationFrameId = 0;
@@ -195,13 +258,13 @@ export default function Globe({
       }
 
       // Keep camera focused on avatar with slow, cinematic panning
-      if (avatarMeshRef.current) {
+      if (avatarMeshRef.current && (isMoving || !isUserInteractingRef.current)) {
         // Get avatar's world position
         const avatarWorldPos = new THREE.Vector3();
         avatarMeshRef.current.group.getWorldPosition(avatarWorldPos);
         
         // Very slowly lerp the camera orbit target to follow the avatar (slow cinematic panning)
-        controls.target.lerp(avatarWorldPos, 0.01);
+        controls.target.lerp(avatarWorldPos, 0.02);
         
         // Calculate surface normal (direction from globe center to avatar)
         const surfaceNormal = avatarWorldPos.clone().normalize();
@@ -216,7 +279,7 @@ export default function Globe({
         );
         
         // Slowly move camera to follow avatar around the globe (preserves zoom distance)
-        camera.position.lerp(idealCameraPos, 0.01);
+        camera.position.lerp(idealCameraPos, 0.02);
         
         // Update camera's up vector to match the surface normal (slow rotation)
         // This keeps the camera oriented correctly relative to the globe
@@ -246,13 +309,17 @@ export default function Globe({
       disposed = true;
       cancelAnimationFrame(animationFrameId);
       resizeObserver.disconnect();
-      container.removeEventListener("click", handleClick);
+      container.removeEventListener("mousedown", handleMouseDown);
+      container.removeEventListener("mouseup", handleMouseUp);
+      container.removeEventListener("mousemove", handleMouseMove);
       
       if (avatarMeshRef.current) {
         disposeAvatar(earthMesh, avatarMeshRef.current);
         avatarMeshRef.current = null;
       }
       
+      controls.removeEventListener("start", onInteractionStart);
+      controls.removeEventListener("end", onInteractionEnd);
       controls.dispose();
       geometry.dispose();
       earthMaterial.dispose();
@@ -274,14 +341,30 @@ export default function Globe({
   return (
     <div className="w-full h-full relative" ref={containerRef}>
       {/* Futuristic corner decorations */}
-      <div className="absolute top-4 left-4 w-12 h-12 border-t-2 border-l-2 border-[#86c0d5] 
-                     opacity-50 pointer-events-none z-10" />
-      <div className="absolute top-4 right-4 w-12 h-12 border-t-2 border-r-2 border-[#a2171d] 
-                     opacity-50 pointer-events-none z-10" />
-      <div className="absolute bottom-4 left-4 w-12 h-12 border-b-2 border-l-2 border-[#a2171d] 
-                     opacity-50 pointer-events-none z-10" />
-      <div className="absolute bottom-4 right-4 w-12 h-12 border-b-2 border-r-2 border-[#86c0d5] 
-                     opacity-50 pointer-events-none z-10" />
+      <div
+        className="absolute top-4 left-4 w-12 h-12 border-t-2 border-l-2 border-[#86c0d5] 
+                     opacity-50 pointer-events-none z-10"
+      />
+      <div
+        className="absolute top-4 right-4 w-12 h-12 border-t-2 border-r-2 border-[#a2171d] 
+                     opacity-50 pointer-events-none z-10"
+      />
+      <div
+        className="absolute bottom-4 left-4 w-12 h-12 border-b-2 border-l-2 border-[#a2171d] 
+                     opacity-50 pointer-events-none z-10"
+      />
+      <div
+        className="absolute bottom-4 right-4 w-12 h-12 border-b-2 border-r-2 border-[#86c0d5] 
+                     opacity-50 pointer-events-none z-10"
+      />
+      {hoveredCountry && (
+        <div
+          className="absolute bottom-8 left-1/2 -translate-x-1/2 bg-gray-800 text-white 
+                       px-4 py-2 rounded-full shadow-lg pointer-events-none z-20"
+        >
+          {hoveredCountry}
+        </div>
+      )}
     </div>
   );
 }

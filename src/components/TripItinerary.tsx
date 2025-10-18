@@ -104,26 +104,16 @@ export default function TripItinerary({
   };
 
   return (
-    <div className="fixed inset-y-0 right-0 z-50 w-full lg:w-[600px] 
-                    bg-gradient-to-b from-black/98 to-[#0a0a0a]/98 
-                    border-l-4 border-[#86c0d5]/40 shadow-[-20px_0_80px_rgba(134,192,213,0.3)]
-                    flex flex-col
-                    animate-slide-in-right">
+    <div className="fixed inset-y-0 right-0 z-50 w-full lg:w-[600px] bg-white/80 backdrop-blur-xl border-l border-border shadow-2xl flex flex-col animate-slide-in-right">
       <div className="relative flex flex-col h-full">
         {/* Header */}
-        <div className="relative p-4 sm:p-6 bg-gradient-to-r from-[#a2171d]/20 via-[#86c0d5]/10 to-[#a2171d]/20 
-                        border-b-2 border-[#86c0d5]/30 flex-shrink-0">
-          {/* Corner accents */}
-          <div className="absolute top-0 left-0 w-6 h-6 border-t-4 border-l-4 border-[#a2171d]" />
-          <div className="absolute top-0 right-0 w-6 h-6 border-t-4 border-r-4 border-[#86c0d5]" />
-          
+        <div className="relative p-4 sm:p-6 border-b-2 border-border flex-shrink-0">
           <div className="flex items-start justify-between gap-4">
             <div className="flex-1 min-w-0">
-              <h2 className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-[#86c0d5] via-white to-[#a2171d] 
-                           bg-clip-text text-transparent tracking-wider">
-                🗺️ TRIP ITINERARY
+              <h2 className="text-xl sm:text-2xl font-bold text-foreground">
+                🗺️ Trip Itinerary
               </h2>
-              <p className="text-xs sm:text-sm text-[#86c0d5]/80 mt-1 font-mono truncate">
+              <p className="text-xs sm:text-sm text-foreground/70 mt-1 truncate">
                 {from} → {to}
               </p>
             </div>
@@ -132,25 +122,22 @@ export default function TripItinerary({
               onClick={onClose}
               variant="ghost"
               size="icon"
-              className="flex-shrink-0 hover:bg-[#a2171d]/20"
+              className="flex-shrink-0"
               title="Close"
             >
-              <span className="text-2xl text-white/70">×</span>
+              <span className="text-2xl text-foreground/70">×</span>
             </Button>
           </div>
 
           {/* Generating indicator */}
           {isGenerating && (
-            <div className="mt-4 flex items-center gap-3 text-sm text-[#86c0d5]">
+            <div className="mt-4 flex items-center gap-3 text-sm text-foreground/80">
               <div className="flex gap-1">
-                <div className="w-2 h-2 bg-[#86c0d5] rounded-full animate-bounce" 
-                     style={{ animationDelay: "0ms" }} />
-                <div className="w-2 h-2 bg-[#86c0d5] rounded-full animate-bounce" 
-                     style={{ animationDelay: "150ms" }} />
-                <div className="w-2 h-2 bg-[#86c0d5] rounded-full animate-bounce" 
-                     style={{ animationDelay: "300ms" }} />
+                <div className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
+                <div className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
+                <div className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
               </div>
-              <span className="font-mono">Generating your personalized itinerary...</span>
+              <span>Generating your personalized itinerary...</span>
             </div>
           )}
         </div>
@@ -158,7 +145,7 @@ export default function TripItinerary({
         {/* Content */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 custom-scrollbar min-h-0">
           {error ? (
-            <div className="text-center text-red-400 p-8">
+            <div className="text-center text-destructive p-8">
               <p className="text-xl mb-2">⚠️</p>
               <p>{error}</p>
             </div>
@@ -166,24 +153,19 @@ export default function TripItinerary({
             <div className="max-w-none">
               <MarkdownBlock text={itinerary} />
               {isGenerating && (
-                <span className="inline-block w-2 h-4 bg-[#86c0d5] animate-pulse ml-1" />
+                <span className="inline-block w-2 h-4 bg-primary animate-pulse ml-1" />
               )}
             </div>
           ) : (
-            <div className="text-center text-white/50 p-8">
+            <div className="text-center text-foreground/50 p-8">
               <div className="text-4xl mb-4">✈️</div>
-              <p className="font-mono">Preparing your journey...</p>
+              <p>Preparing your journey...</p>
             </div>
           )}
         </div>
 
         {/* Footer */}
-        <div className="relative p-4 sm:p-6 bg-gradient-to-r from-[#a2171d]/20 via-[#86c0d5]/10 to-[#a2171d]/20 
-                        border-t-2 border-[#86c0d5]/30 flex-shrink-0">
-          {/* Corner accents */}
-          <div className="absolute bottom-0 left-0 w-6 h-6 border-b-4 border-l-4 border-[#86c0d5]" />
-          <div className="absolute bottom-0 right-0 w-6 h-6 border-b-4 border-r-4 border-[#a2171d]" />
-          
+        <div className="relative p-4 sm:p-6 border-t-2 border-border flex-shrink-0">
           <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 justify-end">
             <Button
               onClick={onClose}
@@ -197,7 +179,7 @@ export default function TripItinerary({
               disabled={isGenerating || !itinerary.trim()}
               variant="default"
               size="lg"
-              className="text-sm sm:text-base disabled:hover:scale-100"
+              className="text-sm sm:text-base"
             >
               {isGenerating ? (
                 <>
