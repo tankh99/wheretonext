@@ -193,14 +193,14 @@ export default function TravelGlobe() {
       </div>
 
       {/* Header with Futuristic Design */}
-      <div className="relative z-10 p-4 sm:p-6 bg-gradient-to-r from-black/60 via-[#a2171d]/10 to-black/60 
+      <div className="relative z-10 py-4 px-6 bg-gradient-to-r from-black/60 via-[#a2171d]/10 to-black/60 
                       backdrop-blur-md border-b-2 border-[#86c0d5]/30 shadow-[0_0_30px_rgba(134,192,213,0.3)]">
-        <div className="max-w-7xl mx-auto">
+        <div className="flex justify-between items-center w-full">
           <h1 className="text-3xl sm:text-5xl font-bold mb-2 bg-gradient-to-r from-[#86c0d5] via-white to-[#a2171d] 
                          bg-clip-text text-transparent animate-pulse" style={{animationDuration: '3s'}}>
             🌍 wheretonext?
           </h1>
-          <div className="flex items-center gap-4 flex-wrap mt-6">
+          <div className="flex items-center gap-4 flex-wrap ">
             <p className="text-sm sm:text-base text-[#86c0d5]/90 font-mono">
               LOCATION: <span className="p-2 text-white font-bold tracking-wider 
                               shadow-[0_0_10px_rgba(134,192,213,0.8)]">{currentLocation}</span>

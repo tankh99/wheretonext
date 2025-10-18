@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "CyberGlobe Explorer | Futuristic Travel Experience",
+  title: "wheretonext",
   description: "Explore the world with our cinematic, futuristic travel globe interface. Journey across the planet with style.",
 };
 
