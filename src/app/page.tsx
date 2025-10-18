@@ -15,8 +15,12 @@ export default function Home() {
   });
 
   useEffect(() => {
+    if (currentAvatar === null) {
       router.push('/onboarding/avatar');
-  }, [, router]);
+    } else {
+      setIsChecking(false);
+    }
+  }, [router, currentAvatar]);
 
   // Show loading while checking or query is loading
   if (isChecking || currentAvatar === undefined) {
