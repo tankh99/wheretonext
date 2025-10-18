@@ -25,32 +25,32 @@ export default function MarkdownBlock({ text }: P) {
             rehypePlugins={[rehypeRaw]}
             components={{
                 a: ({ href, children }) => (
-                    <Link href={href || "#"} className="text-primary hover:text-primary/80 underline" target="_blank">
+                    <Link href={href || "#"} className="text-[#86c0d5] hover:text-[#86c0d5]/80 underline" target="_blank">
                         {children}
                     </Link>
                 ),
-                code: ({ node, className, children, ...props }) => {
+                code: ({ className, children, ...props }) => {
                     // Check if this is inline code (single backtick) or block code (triple backticks)
                     const isInline = !className || !className.includes('language-');
 
                     if (isInline) {
                         // Inline code styling
                         return (
-                            <code className="bg-muted text-muted-foreground px-1.5 py-0.5 rounded text-sm font-mono" {...props}>
+                            <code className="bg-[#a2171d]/20 text-[#86c0d5] px-1.5 py-0.5 rounded text-sm font-mono" {...props}>
                                 {children}
                             </code>
                         );
                     } else {
                         // Block code styling
                         return (
-                            <code className="block bg-muted rounded p-2 my-2 overflow-x-auto font-mono text-white" {...props}>
+                            <code className="block bg-[#0a0a0a]/50 border border-[#86c0d5]/20 rounded p-2 my-2 overflow-x-auto font-mono text-white" {...props}>
                                 {children}
                             </code>
                         );
                     }
                 },
                 blockquote: ({ children }) => (
-                    <blockquote className="border-l-4 border-border pl-4 my-2 italic text-muted-foreground">
+                    <blockquote className="border-l-4 border-[#86c0d5] pl-4 my-2 italic text-white/70">
                         {children}
                     </blockquote>
                 ),
@@ -69,17 +69,17 @@ export default function MarkdownBlock({ text }: P) {
                         {children}
                     </li>
                 ),
-                hr: ({ children }) => (
-                    <hr className="my-4 border-border" />
+                hr: () => (
+                    <hr className="my-4 border-[#86c0d5]/30" />
                 ),
                 h1: ({ children }) => (
-                    <h1 className="text-3xl font-bold text-white mt-8 mb-4 leading-tight">{children}</h1>
+                    <h1 className="text-3xl font-bold text-[#86c0d5] mt-8 mb-4 leading-tight">{children}</h1>
                 ),
                 h2: ({ children }) => (
-                    <h2 className="text-2xl font-semibold text-white mt-6 mb-3 leading-tight">{children}</h2>
+                    <h2 className="text-2xl font-semibold text-[#86c0d5] mt-6 mb-3 leading-tight">{children}</h2>
                 ),
                 h3: ({ children }) => (
-                    <h3 className="text-xl font-semibold text-white mt-5 mb-3 leading-tight">{children}</h3>
+                    <h3 className="text-xl font-semibold text-[#86c0d5] mt-5 mb-3 leading-tight">{children}</h3>
                 ),
                 h4: ({ children }) => (
                     <h4 className="text-lg font-medium text-white mt-4 mb-2 leading-tight">{children}</h4>
@@ -91,33 +91,33 @@ export default function MarkdownBlock({ text }: P) {
                     <h6 className="text-sm font-medium text-white mt-3 mb-2 leading-tight">{children}</h6>
                 ),
                 p: ({ children }) => (
-                    <p className="text-white mt-2 mb-2 leading-tight">
+                    <p className="text-white/90 mt-2 mb-2 leading-relaxed">
                         {children}
                     </p>
                 ),
                 table: ({ children }) => (
                     <div className="overflow-x-auto my-4">
-                        <table className="min-w-full border-collapse border border-border bg-muted rounded-lg">
+                        <table className="min-w-full border-collapse border border-[#86c0d5]/20 bg-[#0a0a0a]/50 rounded-lg">
                             {children}
                         </table>
                     </div>
                 ),
                 thead: ({ children }) => (
-                    <thead className="bg-muted/50">{children}</thead>
+                    <thead className="bg-[#86c0d5]/10">{children}</thead>
                 ),
                 tbody: ({ children }) => (
-                    <tbody className="bg-muted/30">{children}</tbody>
+                    <tbody className="bg-[#0a0a0a]/30">{children}</tbody>
                 ),
                 tr: ({ children }) => (
-                    <tr className="border-b border-border hover:bg-muted/50 transition-colors">{children}</tr>
+                    <tr className="border-b border-[#86c0d5]/20 hover:bg-[#86c0d5]/5 transition-colors">{children}</tr>
                 ),
                 th: ({ children }) => (
-                    <th className="border border-border px-4 py-3 text-left text-sm font-semibold text-white bg-muted/50">
+                    <th className="border border-[#86c0d5]/20 px-4 py-3 text-left text-sm font-semibold text-[#86c0d5] bg-[#86c0d5]/10">
                         {children}
                     </th>
                 ),
                 td: ({ children }) => (
-                    <td className="border border-border px-4 py-3 text-sm text-white">
+                    <td className="border border-[#86c0d5]/20 px-4 py-3 text-sm text-white/90">
                         {children}
                     </td>
                 )

@@ -68,6 +68,7 @@ The itinerary generation happens automatically before each trip, providing a cin
 - **Three.js** - 3D graphics
 - **React Three Fiber** - React renderer for Three.js
 - **OpenAI API** - AI-powered trip itineraries
+- **shadcn/ui** - Component system (Button)
 - **Tailwind CSS** - Styling
 - **TypeScript** - Type safety
 
@@ -80,12 +81,27 @@ src/
 │   │   └── generate-itinerary/  # OpenAI API route
 │   └── page.tsx                  # Main page
 ├── components/
-│   ├── Globe.tsx                 # 3D Globe component
+│   ├── ui/
+│   │   └── button.tsx           # Central Button component (shadcn)
+│   ├── Globe.tsx                # 3D Globe component
 │   ├── TravelGlobe.tsx          # Main travel interface
-│   └── TripItinerary.tsx        # Itinerary modal with streaming
+│   ├── TripItinerary.tsx        # Itinerary modal with streaming
+│   └── MarkdownBlock.tsx        # Markdown renderer
 ├── hooks/
 │   ├── useAvatarMovement.ts     # Avatar animation
 │   └── useTravelMusic.ts        # Background music
+├── lib/
+│   └── utils.ts                 # Utility functions (cn)
 └── utils/
-    └── globeUtils.ts             # Globe calculations
+    └── globeUtils.ts            # Globe calculations
 ```
+
+## Component System
+
+The app uses a centralized component system with **shadcn/ui**:
+
+- **Button Component**: All buttons across the app use a single Button component with variants
+  - See [BUTTON_COMPONENT.md](./BUTTON_COMPONENT.md) for detailed documentation
+  - Variants: `default`, `outline`, `ghost`, `secondary`, `danger`, `glow`, `link`
+  - Sizes: `default`, `sm`, `lg`, `xl`, `icon`, `iconLg`
+  - Fully themed to match the Cyberglobe Explorer aesthetic

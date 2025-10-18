@@ -5,6 +5,7 @@ import Globe from "./Globe";
 import {POPULAR_DESTINATIONS} from "@/utils/globeUtils";
 import {useTravelMusic} from "@/hooks/useTravelMusic";
 import TripItinerary from "./TripItinerary";
+import { Button } from "./ui/button";
 
 export default function TravelGlobe() {
   // For now, use local state. Later we'll integrate with Convex
@@ -201,6 +202,10 @@ export default function TravelGlobe() {
 
       {/* Main Content */}
       <div className="relative z-10 flex-1 flex flex-col lg:flex-row gap-4 p-4 overflow-hidden">
+        {/* Itinerary overlay - hide sidebar on mobile when itinerary is shown */}
+        {showItinerary && (
+          <div className="absolute inset-0 bg-black/50 lg:hidden z-30" onClick={cancelTravel} />
+        )}
         {/* Globe Container with Glow Effect */}
         <div className="flex-1 min-h-[400px] lg:min-h-0 relative">
           <div className="absolute inset-0 rounded-2xl shadow-[0_0_60px_rgba(134,192,213,0.3)] 
@@ -216,25 +221,18 @@ export default function TravelGlobe() {
           />
           
           {/* Randomize Button - Bottom Right */}
-          <button
+          <Button
             onClick={randomizeDestination}
             disabled={isMoving || isLotteryActive}
-            className="absolute bottom-6 right-6 w-16 h-16 rounded-2xl
-                     bg-gradient-to-br from-[#a2171d] to-[#86c0d5]
-                     border-2 border-white/20
-                     shadow-[0_0_30px_rgba(162,23,29,0.6)]
-                     hover:shadow-[0_0_50px_rgba(134,192,213,0.8)]
-                     disabled:opacity-50 disabled:cursor-not-allowed
-                     transition-all duration-300
-                     hover:scale-110 active:scale-95
-                     flex items-center justify-center
-                     group z-20"
+            variant="glow"
+            size="iconLg"
+            className="absolute bottom-6 right-6 z-20 group"
             title="Randomize Destination"
           >
             <span className="text-3xl group-hover:rotate-180 transition-transform duration-500">
               🎲
             </span>
-          </button>
+          </Button>
 
           {/* Lottery Wheel Overlay */}
           {isLotteryActive && (
@@ -259,11 +257,12 @@ export default function TravelGlobe() {
           )}
         </div>
 
-        {/* Futuristic Sidebar */}
-        <div className="lg:w-96 bg-gradient-to-b from-black/70 to-[#0a0a0a]/90 backdrop-blur-xl 
+        {/* Futuristic Sidebar - hide on mobile when itinerary is shown */}
+        <div className={`lg:w-96 bg-gradient-to-b from-black/70 to-[#0a0a0a]/90 backdrop-blur-xl 
                        rounded-2xl p-6 border-2 border-[#86c0d5]/30 
                        shadow-[0_0_40px_rgba(134,192,213,0.2),inset_0_0_30px_rgba(162,23,29,0.1)] 
-                       overflow-y-auto relative">
+                       overflow-y-auto relative
+                       ${showItinerary ? 'hidden lg:block' : ''}`}>
           {/* Corner accents */}
           <div className="absolute top-0 left-0 w-8 h-8 border-t-4 border-l-4 border-[#a2171d] rounded-tl-2xl" />
           <div className="absolute top-0 right-0 w-8 h-8 border-t-4 border-r-4 border-[#86c0d5] rounded-tr-2xl" />
@@ -277,18 +276,17 @@ export default function TravelGlobe() {
           
           <div className="space-y-3">
             {POPULAR_DESTINATIONS.map((dest, index) => (
-              <button
+              <Button
                 key={dest.name}
                 onClick={() => travelToDestination(dest)}
                 disabled={isMoving}
-                className="w-full text-left p-4 rounded-xl bg-gradient-to-r from-[#86c0d5]/5 to-[#a2171d]/5 
-                         hover:from-[#86c0d5]/15 hover:to-[#a2171d]/15
+                variant="ghost"
+                className="w-full h-auto text-left p-4 rounded-xl bg-gradient-to-r from-[#86c0d5]/5 to-[#a2171d]/5 
+                         hover:from-[#86c0d5]/15 hover:to-[#a2171d]/15 hover:bg-transparent
                          border-2 border-[#86c0d5]/20 hover:border-[#a2171d]/60
-                         transition-all duration-300 disabled:opacity-50 
-                         disabled:cursor-not-allowed group relative overflow-hidden
                          shadow-[0_0_15px_rgba(134,192,213,0.1)]
                          hover:shadow-[0_0_25px_rgba(162,23,29,0.4)]
-                         transform hover:scale-102"
+                         hover:scale-[1.02] group relative overflow-hidden"
                 style={{
                   animationDelay: `${index * 0.1}s`
                 }}
@@ -297,7 +295,7 @@ export default function TravelGlobe() {
                 <div className="absolute inset-0 bg-gradient-to-r from-[#a2171d]/0 via-[#a2171d]/10 to-[#a2171d]/0 
                               translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700" />
                 
-                <div className="flex items-center justify-between relative z-10">
+                <div className="flex items-center justify-between relative z-10 w-full">
                   <div className="flex-1">
                     <div className="text-white font-bold text-lg group-hover:text-[#86c0d5] 
                                   transition-colors duration-300 tracking-wide">
@@ -312,7 +310,7 @@ export default function TravelGlobe() {
                     ✈️
                   </div>
                 </div>
-              </button>
+              </Button>
             ))}
           </div>
 

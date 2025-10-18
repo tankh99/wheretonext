@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import ReactMarkdown from "react-markdown";
 import MarkdownBlock from "./MarkdownBlock";
+import { Button } from "./ui/button";
 
 interface TripItineraryProps {
   from: string;
@@ -103,38 +103,40 @@ export default function TripItinerary({
     }
   };
 
-  console.log(itinerary)
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-      <div className="relative w-full max-w-4xl max-h-[90vh] bg-gradient-to-b from-black/95 to-[#0a0a0a]/95 
-                      rounded-3xl border-4 border-[#86c0d5]/40 shadow-[0_0_80px_rgba(134,192,213,0.5)]
-                      overflow-hidden flex flex-col">
+    <div className="fixed inset-y-0 right-0 z-50 w-full lg:w-[600px] 
+                    bg-gradient-to-b from-black/98 to-[#0a0a0a]/98 
+                    border-l-4 border-[#86c0d5]/40 shadow-[-20px_0_80px_rgba(134,192,213,0.3)]
+                    flex flex-col
+                    animate-slide-in-right">
+      <div className="relative flex flex-col h-full">
         {/* Header */}
-        <div className="relative p-6 bg-gradient-to-r from-[#a2171d]/20 via-[#86c0d5]/10 to-[#a2171d]/20 
-                        border-b-2 border-[#86c0d5]/30">
+        <div className="relative p-4 sm:p-6 bg-gradient-to-r from-[#a2171d]/20 via-[#86c0d5]/10 to-[#a2171d]/20 
+                        border-b-2 border-[#86c0d5]/30 flex-shrink-0">
           {/* Corner accents */}
-          <div className="absolute top-0 left-0 w-8 h-8 border-t-4 border-l-4 border-[#a2171d]" />
-          <div className="absolute top-0 right-0 w-8 h-8 border-t-4 border-r-4 border-[#86c0d5]" />
+          <div className="absolute top-0 left-0 w-6 h-6 border-t-4 border-l-4 border-[#a2171d]" />
+          <div className="absolute top-0 right-0 w-6 h-6 border-t-4 border-r-4 border-[#86c0d5]" />
           
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[#86c0d5] via-white to-[#a2171d] 
+          <div className="flex items-start justify-between gap-4">
+            <div className="flex-1 min-w-0">
+              <h2 className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-[#86c0d5] via-white to-[#a2171d] 
                            bg-clip-text text-transparent tracking-wider">
                 🗺️ TRIP ITINERARY
               </h2>
-              <p className="text-sm text-[#86c0d5]/80 mt-2 font-mono">
+              <p className="text-xs sm:text-sm text-[#86c0d5]/80 mt-1 font-mono truncate">
                 {from} → {to}
               </p>
             </div>
             
-            <button
+            <Button
               onClick={onClose}
-              className="p-2 hover:bg-[#a2171d]/20 rounded-lg transition-colors"
+              variant="ghost"
+              size="icon"
+              className="flex-shrink-0 hover:bg-[#a2171d]/20"
               title="Close"
             >
-              <span className="text-2xl text-white/70 hover:text-white">×</span>
-            </button>
+              <span className="text-2xl text-white/70">×</span>
+            </Button>
           </div>
 
           {/* Generating indicator */}
@@ -154,25 +156,14 @@ export default function TripItinerary({
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto p-6 custom-scrollbar">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 custom-scrollbar min-h-0">
           {error ? (
             <div className="text-center text-red-400 p-8">
               <p className="text-xl mb-2">⚠️</p>
               <p>{error}</p>
             </div>
           ) : itinerary ? (
-            <div className="prose prose-invert prose-sm sm:prose-base max-w-none
-                          prose-headings:text-[#86c0d5] 
-                          prose-headings:font-bold
-                          prose-h1:text-3xl prose-h1:mb-4 prose-h1:mt-6
-                          prose-h2:text-2xl prose-h2:mb-3 prose-h2:mt-5
-                          prose-h3:text-xl prose-h3:mb-2 prose-h3:mt-4
-                          prose-p:text-white/90 prose-p:leading-relaxed
-                          prose-strong:text-white prose-strong:font-bold
-                          prose-ul:text-white/90
-                          prose-li:my-1
-                          prose-a:text-[#86c0d5] prose-a:no-underline hover:prose-a:underline
-                          prose-code:text-[#a2171d] prose-code:bg-white/10 prose-code:px-1 prose-code:rounded">
+            <div className="max-w-none">
               <MarkdownBlock text={itinerary} />
               {isGenerating && (
                 <span className="inline-block w-2 h-4 bg-[#86c0d5] animate-pulse ml-1" />
@@ -187,31 +178,26 @@ export default function TripItinerary({
         </div>
 
         {/* Footer */}
-        <div className="relative p-6 bg-gradient-to-r from-[#a2171d]/20 via-[#86c0d5]/10 to-[#a2171d]/20 
-                        border-t-2 border-[#86c0d5]/30">
+        <div className="relative p-4 sm:p-6 bg-gradient-to-r from-[#a2171d]/20 via-[#86c0d5]/10 to-[#a2171d]/20 
+                        border-t-2 border-[#86c0d5]/30 flex-shrink-0">
           {/* Corner accents */}
-          <div className="absolute bottom-0 left-0 w-8 h-8 border-b-4 border-l-4 border-[#86c0d5]" />
-          <div className="absolute bottom-0 right-0 w-8 h-8 border-b-4 border-r-4 border-[#a2171d]" />
+          <div className="absolute bottom-0 left-0 w-6 h-6 border-b-4 border-l-4 border-[#86c0d5]" />
+          <div className="absolute bottom-0 right-0 w-6 h-6 border-b-4 border-r-4 border-[#a2171d]" />
           
-          <div className="flex flex-col sm:flex-row gap-3 justify-end">
-            <button
+          <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 justify-end">
+            <Button
               onClick={onClose}
-              className="px-6 py-3 rounded-xl border-2 border-white/20 text-white
-                       hover:bg-white/10 transition-all duration-300
-                       font-bold tracking-wide"
+              variant="outline"
+              className="text-sm sm:text-base"
             >
-              Cancel Trip
-            </button>
-            <button
+              Cancel
+            </Button>
+            <Button
               onClick={handleStartTravel}
               disabled={isGenerating}
-              className="px-8 py-3 rounded-xl bg-gradient-to-r from-[#a2171d] to-[#86c0d5]
-                       border-2 border-white/20 text-white font-bold tracking-wider
-                       hover:shadow-[0_0_30px_rgba(134,192,213,0.6)]
-                       disabled:opacity-50 disabled:cursor-not-allowed
-                       transition-all duration-300 transform hover:scale-105
-                       disabled:hover:scale-100
-                       flex items-center justify-center gap-2"
+              variant="default"
+              size="lg"
+              className="text-sm sm:text-base disabled:hover:scale-100"
             >
               {isGenerating ? (
                 <>
@@ -221,10 +207,10 @@ export default function TripItinerary({
               ) : (
                 <>
                   <span>Start Journey</span>
-                  <span className="text-xl">✈️</span>
+                  <span className="text-lg sm:text-xl">✈️</span>
                 </>
               )}
-            </button>
+            </Button>
           </div>
         </div>
       </div>
