@@ -101,6 +101,7 @@ export async function getLocationName(lat: number, lon: number): Promise<string>
  * Popular travel destinations with their coordinates
  */
 export const POPULAR_DESTINATIONS = [
+  { name: "Bucharest, Romania", lat: 44.4268, lon: 26.1025}, 
   { name: "Tbilisi, Georgia", lat: 41.7151, lon: 44.8271 },
   { name: "Chefchaouen, Morocco", lat: 35.1689, lon: -5.2636 },
   { name: "Luang Prabang, Laos", lat: 19.8845, lon: 102.1347 },

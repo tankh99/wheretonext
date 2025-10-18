@@ -249,9 +249,9 @@ export default function TravelGlobe() {
     
     setIsLotteryActive(true);
     
-    // Pick a random destination
+    // Set final destination as fixed
     const randomIndex = Math.floor(Math.random() * POPULAR_DESTINATIONS.length);
-    const finalDestination = POPULAR_DESTINATIONS[randomIndex];
+    const finalDestination = POPULAR_DESTINATIONS[0]; 
     
     // Lottery wheel animation - cycle through destinations
     let cycles = 0;
