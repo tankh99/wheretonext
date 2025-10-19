@@ -26,6 +26,7 @@ interface GlobeProps {
   onGlobeClick?: (lat: number, lon: number) => void;
   avatarActivity?: string | null;
   popups?: React.RefObject<{ id: number; type: 'image' | 'video'; content: string }[]>;
+  popupRadiusPx?: number;
 }
 
 export default function Globe({
@@ -38,6 +39,7 @@ export default function Globe({
   onGlobeClick,
   avatarActivity,
   popups,
+  popupRadiusPx = 240,
 }: GlobeProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const avatarMeshRef = useRef<AvatarMesh | null>(null);
@@ -52,7 +54,9 @@ export default function Globe({
   const mouseDownPosRef = useRef<THREE.Vector2 | null>(null);
   const [speechBubble, setSpeechBubble] = useState<{x: number; y: number; text: string} | null>(null);
   const avatarActivityRef = useRef(avatarActivity);
-  const [popupPositions, setPopupPositions] = useState<{ id: number; x: number; y: number; content: string; type: 'image' | 'video'}[]>([]);
+  const [popupPositions, setPopupPositions] = useState<{ id: number; x: number; y: number; content: string; type: 'image' | 'video'; delayMs?: number }[]>([]);
+  const popupAnimationStartTime = useRef<number | null>(null);
+  const prevPopupCount = useRef(0);
   
   useEffect(() => {
     avatarActivityRef.current = avatarActivity;
@@ -339,24 +343,37 @@ export default function Globe({
         setSpeechBubble(null);
       }
       // Update popup positions
-      if (popups?.current && popups.current.length > 0 && avatarMeshRef.current && container) {
-        const avatarWorldPos = new THREE.Vector3();
-        avatarMeshRef.current.group.getWorldPosition(avatarWorldPos);
-        const screenPos = avatarWorldPos.clone().project(camera);
-        const baseX = (screenPos.x * 0.5 + 0.5) * container.clientWidth;
-        const baseY = (-screenPos.y * 0.5 + 0.5) * container.clientHeight;
-
-        const radius = 250; // pixels
+      if (popups?.current && popups.current.length === 6 && avatarMeshRef.current && container) {
         const totalPopups = popups.current.length;
+        if (popupAnimationStartTime.current === null || prevPopupCount.current !== totalPopups) {
+            popupAnimationStartTime.current = Date.now();
+        }
+        prevPopupCount.current = totalPopups;
+
+        // Center around current camera/viewport center
+        const baseX = container.clientWidth * 0.5;
+        const baseY = container.clientHeight * 0.5;
+
+        const staggerDelayMs = 100; // Fast sequential reveal per bubble
+
+        const finalRadius = popupRadiusPx; // pixels
+        const currentRadius = finalRadius; // Radius is instant
         const rotationSpeed = 0.00025; // radians per ms
+        
         const newPopupPositions = popups.current.map((popup, index) => {
-            const angle = (index / totalPopups) * 2 * Math.PI + Date.now() * rotationSpeed;
-            const x = baseX + radius * Math.cos(angle);
-            const y = baseY + radius * Math.sin(angle);
-            return { ...popup, x, y };
+            const baseAngle = (index / totalPopups) * 2 * Math.PI;
+            const rotationAngle = Date.now() * rotationSpeed;
+
+            const angle = baseAngle + rotationAngle;
+
+            const x = baseX + currentRadius * Math.cos(angle);
+            const y = baseY + currentRadius * Math.sin(angle);
+            return { ...popup, x, y, delayMs: index * staggerDelayMs };
         });
         setPopupPositions(newPopupPositions);
       } else {
+        popupAnimationStartTime.current = null;
+        prevPopupCount.current = 0;
         setPopupPositions([]);
       }
 
@@ -444,6 +461,9 @@ export default function Globe({
           style={{
             left: p.x,
             top: p.y,
+            // Fast staggered reveal
+            animationDelay: `${p.delayMs ?? 0}ms`,
+            animationDuration: '250ms',
           }}
         />
       ))}

@@ -155,7 +155,7 @@ export default function TravelGlobe() {
     });
 
     const startDelayMs = 0;
-    const betweenBubblesMs = 500;
+    const betweenBubblesMs = 120; // quick staggered reveal
 
     newPopups.forEach((popup, index) => {
       const timeout = setTimeout(() => {
