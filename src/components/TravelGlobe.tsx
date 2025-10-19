@@ -187,8 +187,8 @@ export default function TravelGlobe() {
         activityIntervalRef.current = null;
       }
       setAvatarActivity(null);
-    }, 10000); // Stop after 10 seconds for demo
-
+    }, 20000); // Stop after 10 seconds for demo
+    
     // Check if this matches any known destination
     const destination = POPULAR_DESTINATIONS.find(
       (dest: { lat: number; lon: number; }) => Math.abs(dest.lat - lat) < 0.1 && Math.abs(dest.lon - lon) < 0.1
