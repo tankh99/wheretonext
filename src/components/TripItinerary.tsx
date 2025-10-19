@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import MarkdownBlock from "./MarkdownBlock";
 import { Button } from "./ui/button";
 
+
 interface TripItineraryProps {
   from: string;
   to: string;
@@ -34,7 +35,6 @@ export default function TripItinerary({
     const generateItinerary = async () => {
       try {
         abortControllerRef.current = new AbortController();
-        
         const response = await fetch("/api/generate-itinerary", {
           method: "POST",
           headers: {

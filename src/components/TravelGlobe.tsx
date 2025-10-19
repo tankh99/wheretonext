@@ -8,6 +8,9 @@ import { useArrivedSoundEffect } from "@/hooks/useArrivedSoundEffect";
 import TripItinerary from "./TripItinerary";
 import { Button } from "./ui/button";
 import MarkdownBlock from "./MarkdownBlock";
+import { getSessionUserId } from "../utils/userId";
+import { useQuery } from "convex/react";
+import { api } from "../../convex/_generated/api"
 
 const ACTIVITY_MESSAGES = [
   "Eating...",
@@ -39,6 +42,9 @@ export default function TravelGlobe() {
   const stopActivityTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const popups = useRef<{ id: number; type: 'image' | 'video'; content: string }[]>([]);
   const popupTimeoutsRef = useRef<NodeJS.Timeout[]>([]);
+
+  const userId = getSessionUserId();
+  const preferences = useQuery(api.preferences.getUserPreferences, { userId })
 
   // Itinerary generation states
   const [showItinerary, setShowItinerary] = useState(false);
@@ -99,6 +105,16 @@ export default function TravelGlobe() {
     }
   };
 
+  // Helper function to get travel style emoji
+  const getTravelStyleEmoji = (style: string) => {
+    const emojiMap: Record<string, string> = {
+      solo: "🚶",
+      couple: "💑",
+      family: "👨‍👩‍👧‍👦",
+    };
+    return emojiMap[style.toLowerCase()] || "✈️";
+  };
+
   const handleAvatarArrived = useCallback((lat: number, lon: number) => {
     setAvatarLat(lat);
     setAvatarLon(lon);
@@ -117,11 +133,11 @@ export default function TravelGlobe() {
 
     const newPopups: { id: number; type: 'image' | 'video'; content: string }[] = [
       { id: 1, type: 'image', content: '/in_eating.png' },
-      { id: 2, type: 'video', content: '/Bucharest_Hour_Influencer_Montage.mp4'},
-      { id: 3, type: 'image', content: '/in_eating.png'},
-      { id: 4, type: 'video', content: '/in_eating.mp4'},
-      { id: 5, type: 'image', content: '/in_eating.png'},
-      { id: 6, type: 'video', content: '/in_cafe.mp4'},
+      { id: 2, type: 'video', content: '/Bucharest_Hour_Influencer_Montage.mp4' },
+      { id: 3, type: 'image', content: '/in_eating.png' },
+      { id: 4, type: 'video', content: '/in_eating.mp4' },
+      { id: 5, type: 'image', content: '/in_eating.png' },
+      { id: 6, type: 'video', content: '/in_cafe.mp4' },
     ];
 
     // Calculate even spacing in a circle around the avatar
@@ -409,6 +425,60 @@ export default function TravelGlobe() {
 
         {/* Sidebar */}
         <div className={`lg:w-96 bg-white/80 backdrop-blur-xl rounded-2xl border border-border shadow-xl overflow-hidden relative flex flex-col ${showItinerary ? 'hidden lg:flex' : ''}`}>
+
+  {/* Circular Video */}
+  <div className="mt-4 flex justify-center">
+            <div className="relative w-24 h-24 rounded-full overflow-hidden border-4 border-primary/20 shadow-lg">
+              <video
+                autoPlay
+                loop
+                muted
+                playsInline
+                className="w-full h-full object-cover"
+              >
+                <source src="/animation_travel.mp4" type="video/mp4" />
+              </video>
+            </div>
+          </div>
+
+          {/* User Preferences Display */}
+          {preferences && (
+            <div className="mt-4 p-4 bg-white/50 rounded-lg border border-border/50 space-y-3">
+              {/* Travel Style Row */}
+              <div className="flex items-center gap-3">
+                <h3 className="text-foreground font-bold text-base tracking-wide min-w-fit">
+                  ✈️ Travel Style
+                </h3>
+                <span className="text-foreground/40">•</span>
+                <div className="flex items-center gap-1.5 px-3 py-1.5 bg-primary/10 rounded-full">
+                  <span className="text-lg">{getTravelStyleEmoji(preferences.travelStyle)}</span>
+                  <span className="text-sm font-semibold capitalize">
+                    {preferences.travelStyle}
+                  </span>
+                </div>
+              </div>
+
+              {/* Travel Moods Row */}
+              {preferences.travelMoods && preferences.travelMoods.length > 0 && (
+                <div className="flex items-center gap-3">
+                  <h3 className="text-foreground font-bold text-base tracking-wide min-w-fit">
+                    🎯 Travel Moods
+                  </h3>
+                  <span className="text-foreground/40">•</span>
+                  <div className="flex flex-wrap gap-2">
+                    {preferences.travelMoods.map((mood, index) => (
+                      <span
+                        key={index}
+                        className="px-3 py-1.5 bg-secondary/50 rounded-full text-sm font-semibold capitalize"
+                      >
+                        {mood}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Tab Navigation */}
           <div className="flex border-b-2 border-border bg-white/30 p-2 gap-2">
