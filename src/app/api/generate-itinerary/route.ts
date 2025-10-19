@@ -1,10 +1,13 @@
 import { OpenAI } from "openai";
 import { NextRequest } from "next/server";
+import Exa from "exa-js";
 
 // Initialize OpenAI client
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
 });
+
+const exa = new Exa(process.env.EXA_API_KEY);
 
 export const runtime = "edge";
 
@@ -19,8 +22,31 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // Use Exa to get context about the destination
+    const searchResponse = await exa.searchAndContents(
+      `What are the popular attractions, restaurants, signature foods, and activities to try in ${to}?`,
+      {
+        numResults: 3,
+        highlights: true,
+      }
+    );
+
+    const context = searchResponse.results
+      .map(
+        (result) =>
+          `Title: ${result.title}\nURL: ${result.url}\nHighlights: ${result.highlights}`
+      )
+      .join("\n\n---\n\n");
+
     // Create a prompt for generating a trip itinerary
-    const prompt = `**Generate a completed travel itinerary for a 24hr vacation stay in ${to} **
+    const prompt = `**Use the following web search context to create a rich and detailed itinerary.**
+    
+**Web Search Context:**
+${context}
+
+---
+
+**Generate a completed travel itinerary for a 24hr vacation stay in ${to} **
 
 **Trip Details:**
 - From: ${from} (${fromLat}°, ${fromLon}°)
