@@ -1,6 +1,6 @@
-# 🌍 Travel App - Cyberglobe Explorer
+# 🌍 Travel App - Where To Next!
 
-An interactive 3D globe application for exploring travel destinations with AI-powered trip itineraries.
+Where to go? An interactive 3D globe application for exploring travel destinations with AI-powered trip itineraries.
 
 ## Features
 
