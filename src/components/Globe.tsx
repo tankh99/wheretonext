@@ -357,7 +357,7 @@ export default function Globe({
         const staggerDelayMs = 100; // Fast sequential reveal per bubble
 
         const finalRadius = popupRadiusPx; // pixels
-        const currentRadius = finalRadius; // Radius is instant
+        const currentRadius = finalRadius; // Radius is now instant
         const rotationSpeed = 0.00025; // radians per ms
         
         const newPopupPositions = popups.current.map((popup, index) => {
