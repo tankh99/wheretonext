@@ -132,11 +132,11 @@ export default function TravelGlobe() {
     popups.current = [];
 
     const newPopups: { id: number; type: 'image' | 'video'; content: string }[] = [
-      { id: 1, type: 'image', content: '/in_eating.png' },
+      { id: 1, type: 'image', content: '/in_museum.png' },
       { id: 2, type: 'video', content: '/Bucharest_Hour_Influencer_Montage.mp4' },
       { id: 3, type: 'image', content: '/in_eating.png' },
       { id: 4, type: 'video', content: '/in_eating.mp4' },
-      { id: 5, type: 'image', content: '/in_eating.png' },
+      { id: 5, type: 'image', content: '/in_park.png' },
       { id: 6, type: 'video', content: '/in_cafe.mp4' },
     ];
 
