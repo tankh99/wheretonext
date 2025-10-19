@@ -343,7 +343,7 @@ export default function Globe({
         setSpeechBubble(null);
       }
       // Update popup positions
-      if (popups?.current && popups.current.length === 6 && avatarMeshRef.current && container) {
+      if (popups?.current && popups.current.length > 0 && avatarMeshRef.current && container) {
         const totalPopups = popups.current.length;
         if (popupAnimationStartTime.current === null || prevPopupCount.current !== totalPopups) {
             popupAnimationStartTime.current = Date.now();
@@ -354,17 +354,16 @@ export default function Globe({
         const baseX = container.clientWidth * 0.5;
         const baseY = container.clientHeight * 0.5;
 
-        const staggerDelayMs = 100; // Fast sequential reveal per bubble
+        const staggerDelayMs = 0; // Fast sequential reveal per bubble
 
-        const finalRadius = popupRadiusPx; // pixels
-        const currentRadius = finalRadius; // Radius is now instant
+        const currentRadius = popupRadiusPx; // Radius is now instant
         const rotationSpeed = 0.00025; // radians per ms
         
         const newPopupPositions = popups.current.map((popup, index) => {
-            const baseAngle = (index / totalPopups) * 2 * Math.PI;
+            const baseAngle = (index / 6) * 2 * Math.PI;
             const rotationAngle = Date.now() * rotationSpeed;
 
-            const angle = baseAngle + rotationAngle;
+            const angle = baseAngle;
 
             const x = baseX + currentRadius * Math.cos(angle);
             const y = baseY + currentRadius * Math.sin(angle);
