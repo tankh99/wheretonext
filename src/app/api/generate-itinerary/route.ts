@@ -1,10 +1,11 @@
 import { OpenAI } from "openai";
 import { NextRequest } from "next/server";
-
+import Groq from 'groq-sdk'
 // Initialize OpenAI client
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
+// const openai = new OpenAI({
+//   apiKey: process.env.OPENAI_API_KEY,
+// });
+const groq = new Groq({apiKey: process.env.GROQ_API_KEY || ''})
 
 export const runtime = "edge";
 
@@ -58,8 +59,8 @@ export async function POST(req: NextRequest) {
 Keep it practical, informative, and easy to scan.`;
 
     // Stream the response from OpenAI
-    const stream = await openai.chat.completions.create({
-      model: "gpt-4o-mini",
+    const stream = await groq.chat.completions.create({
+      model: "openai/gpt-oss-20b",
       messages: [
         {
           role: "system",

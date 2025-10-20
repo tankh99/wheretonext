@@ -13,8 +13,8 @@ import { useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api"
 
 type Popup = {
-  id: number; 
-  type: 'image' | 'video'; 
+  id: number;
+  type: 'image' | 'video';
   content: string;
   position: {
     x: number,
@@ -58,7 +58,7 @@ export default function TravelGlobe() {
 
   // Itinerary generation states
   const [showItinerary, setShowItinerary] = useState(false);
-  const [skipItinerary, setSkipItinerary] = useState(true);
+  const [skipItinerary, setSkipItinerary] = useState(false);
   const [pendingDestination, setPendingDestination] = useState<{
     lat: number;
     lon: number;
@@ -198,7 +198,7 @@ export default function TravelGlobe() {
       }
       setAvatarActivity(null);
     }, 20000); // Stop after 10 seconds for demo
-    
+
     // Check if this matches any known destination
     const destination = POPULAR_DESTINATIONS.find(
       (dest: { lat: number; lon: number; }) => Math.abs(dest.lat - lat) < 0.1 && Math.abs(dest.lon - lon) < 0.1
@@ -436,8 +436,8 @@ export default function TravelGlobe() {
         {/* Sidebar */}
         <div className={`lg:w-96 bg-white/80 backdrop-blur-xl rounded-2xl border border-border shadow-xl overflow-hidden relative flex flex-col ${showItinerary ? 'hidden lg:flex' : ''}`}>
 
-  {/* Circular Video */}
-  <div className="mt-4 flex justify-center">
+          {/* Circular Video */}
+          <div className="mt-4 flex justify-center">
             <div className="relative w-24 h-24 rounded-full overflow-hidden border-4 border-primary/20 shadow-lg">
               <video
                 autoPlay
@@ -513,20 +513,6 @@ export default function TravelGlobe() {
             </Button>
           </div>
 
-          <div className="mx-4 mt-8 pt-6 border-t-2 border-border">
-            <div className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                id="skip-itinerary"
-                checked={skipItinerary}
-                onChange={(e) => setSkipItinerary(e.target.checked)}
-                className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
-              />
-              <label htmlFor="skip-itinerary" className="text-sm text-foreground/80">
-                Skip itinerary and travel instantly
-              </label>
-            </div>
-          </div>
           {/* Tab Content */}
           <div className="flex-1 overflow-y-auto p-4 custom-scrollbar">
             {activeTab === "destinations" ? (
@@ -607,6 +593,22 @@ export default function TravelGlobe() {
                 )}
               </>
             )}
+
+
+            <div className="mx-4 mt-8 pt-6 border-t-2 border-border">
+              <div className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  id="skip-itinerary"
+                  checked={skipItinerary}
+                  onChange={(e) => setSkipItinerary(e.target.checked)}
+                  className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+                />
+                <label htmlFor="skip-itinerary" className="text-sm text-foreground/80">
+                  Skip itinerary and travel instantly
+                </label>
+              </div>
+            </div>
           </div>
         </div>
       </div>
