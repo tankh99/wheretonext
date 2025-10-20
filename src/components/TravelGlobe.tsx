@@ -12,6 +12,16 @@ import { getSessionUserId } from "../utils/userId";
 import { useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api"
 
+type Popup = {
+  id: number; 
+  type: 'image' | 'video'; 
+  content: string;
+  position: {
+    x: number,
+    y: number
+  }
+}
+
 const ACTIVITY_MESSAGES = [
   "Eating...",
   "Walking...",
@@ -131,13 +141,13 @@ export default function TravelGlobe() {
     popupTimeoutsRef.current = [];
     popups.current = [];
 
-    const newPopups: { id: number; type: 'image' | 'video'; content: string }[] = [
-      { id: 1, type: 'image', content: '/in_museum.png' },
-      { id: 2, type: 'video', content: '/Bucharest_Hour_Influencer_Montage.mp4' },
-      { id: 3, type: 'image', content: '/in_eating.png' },
-      { id: 4, type: 'video', content: '/in_eating.mp4' },
-      { id: 5, type: 'image', content: '/in_park.png' },
-      { id: 6, type: 'video', content: '/in_cafe.mp4' },
+    const newPopups: Popup[] = [
+      { id: 1, type: 'image', content: '/in_museum.png', position: { x: 0, y: 0 } },
+      { id: 2, type: 'video', content: '/Bucharest_Hour_Influencer_Montage.mp4', position: { x: 0, y: 0 } },
+      { id: 3, type: 'image', content: '/in_eating.png', position: { x: 0, y: 0 } },
+      { id: 4, type: 'video', content: '/in_eating.mp4', position: { x: 0, y: 0 } },
+      { id: 5, type: 'image', content: '/in_park.png', position: { x: 0, y: 0 } },
+      { id: 6, type: 'video', content: '/in_cafe.mp4', position: { x: 0, y: 0 } },
     ];
 
     // Calculate even spacing in a circle around the avatar

@@ -26,8 +26,10 @@ export default function MarkdownBlock({ text }: P) {
                             </code>
                         );
                     } else {
+                        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+                        const { ref, ...rest } = props;
                         return (
-                            <pre className="block bg-secondary text-secondary-foreground border border-border rounded p-3 my-4 overflow-x-auto text-sm" {...props}>
+                            <pre className="block bg-secondary text-secondary-foreground border border-border rounded p-3 my-4 overflow-x-auto text-sm" {...rest}>
                                 <code>{children}</code>
                             </pre>
                         );

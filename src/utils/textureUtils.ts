@@ -58,13 +58,13 @@ export async function createWorldTexture(): Promise<CreateWorldTextureResult> {
 
   // Draw landmasses
   context.beginPath();
-  path(geoData);
+  path(geoData as any);
   context.fillStyle = "#475569"; // A muted green/gray for land
   context.fill();
 
   // Draw country borders
   context.beginPath();
-  path(geoData);
+  path(geoData as any);
   context.strokeStyle = "#94A3B8"; // A light gray for borders
   context.lineWidth = 0.5;
   context.stroke();
@@ -79,7 +79,7 @@ export async function createWorldTexture(): Promise<CreateWorldTextureResult> {
     colorToCountryMap.set(color, feature.properties.ADMIN);
 
     pickingContext.beginPath();
-    path.context(pickingContext)(feature);
+    path.context(pickingContext)(feature as any);
     pickingContext.fillStyle = color;
     pickingContext.fill();
   });

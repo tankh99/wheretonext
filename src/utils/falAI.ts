@@ -38,7 +38,6 @@ export interface TextToVideoResult {
 
 export interface VideoGenerationStatus {
   status: "IN_PROGRESS" | "COMPLETED" | "FAILED";
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   logs?: any[];
 }
 
@@ -78,7 +77,6 @@ export async function checkVideoStatus(
 
   return {
     status: status.status as "IN_PROGRESS" | "COMPLETED" | "FAILED",
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     logs: (status as any).logs,
   };
 }
@@ -118,7 +116,6 @@ export async function subscribeToVideoGeneration(
       ...(input.seed && { seed: input.seed }),
     },
     logs: true,
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onQueueUpdate: (update: any) => {
       if (onProgress && update.status === "IN_PROGRESS") {
         onProgress({
@@ -145,7 +142,6 @@ export async function submitAvatarVideo(input: AvatarTextToVideoInput) {
       avatar_id: input.avatar,
       text: input.text,
       voice_id: input.voice,
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } as any,
   });
 

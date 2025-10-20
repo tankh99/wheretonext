@@ -6,6 +6,7 @@ import { useMutation } from "convex/react";
 import { api } from "../../../../convex/_generated/api";
 import OnboardingButton from "../../../components/OnboardingButton";
 import { getSessionUserId } from "../../../utils/userId";
+import Image from "next/image"
  
 export default function AvatarPage() {
   const router = useRouter();
@@ -31,7 +32,7 @@ export default function AvatarPage() {
     }
 
     // Validate aspect ratio (1:1)
-    const img = new Image();
+    const img = new window.Image();
     img.onload = () => {
       const aspectRatio = img.width / img.height;
       if (Math.abs(aspectRatio - 1) > 0.1) {
@@ -157,9 +158,11 @@ export default function AvatarPage() {
           <div className="text-center">
             {previewUrl ? (
               <div className="mb-6 relative">
-                <img
+                <Image
                   src={previewUrl}
                   alt="Avatar preview"
+                  width={128}
+                  height={128}
                   className="w-32 h-32 rounded-full mx-auto object-cover border-4 border-[#86c0d5]"
                 />
                 {isChangingAvatar && (

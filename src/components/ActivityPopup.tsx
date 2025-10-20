@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from 'react';
-
+import Image from "next/image"
 interface ActivityPopupProps {
   content: string;
   type: 'image' | 'video';
@@ -25,8 +25,10 @@ const ActivityPopup: React.FC<ActivityPopupProps> = ({ content, type, style,  on
           {error ? (
             <span className="text-red-500 text-xs">Failed to load</span>
           ) : type === 'image' ? (
-            <img
+            <Image
               src={content}
+              width={100}
+              height={100}
               alt="Travel memory"
               className="w-full h-full object-cover"
               onError={() => setError(true)}

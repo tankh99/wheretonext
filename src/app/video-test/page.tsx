@@ -1,4 +1,5 @@
 import VideoGenerator from "@/components/VideoGenerator";
+import Link from "next/link";
 
 export default function VideoTestPage() {
   return (
@@ -16,7 +17,7 @@ export default function VideoTestPage() {
         <VideoGenerator />
         
         <div className="mt-8 text-center text-sm text-gray-500">
-          <p>Visit <a href="/" className="text-blue-600 hover:underline">home page</a> to see the globe</p>
+          <p>Visit <Link href="/" className="text-blue-600 hover:underline">home page</Link> to see the globe</p>
         </div>
       </div>
     </div>
