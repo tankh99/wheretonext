@@ -1,4 +1,4 @@
-node_modules/
+
 .next/
 assets/
 public/
@@ -14,5 +14,73 @@ tsconfig.json
 convex/_generated/
 src/app/global.css
 src/types/
-.env.*
 .gitignore
+
+
+# Environment files
+.env
+.env.local
+.env.production
+
+# Configuration with secrets
+config/secrets.yaml
+private/
+
+# Database files
+*.db
+*.sqlite
+
+# IDE settings
+.vscode/settings.json
+.idea/workspace.xml
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.cache
+temp/
+
+# Virtual environments
+venv/
+env/
+.venv/
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# Coverage reports
+htmlcov/
+.coverage
+
+# Distribution
+dist/
+build/
+*.egg-info/
+
+<!-- NodeJS -->
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+
+# Environment files
+.env.local
+.env.production
+
+# Cache directories
+.cache/
+.parcel-cache/
+
+# Exclude all node_modules anywhere
+**/node_modules/
+
+# Exclude all .cache directories
+**/.cache/
+
+# Exclude all test files
+**/test_*.py
