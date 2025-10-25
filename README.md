@@ -8,7 +8,6 @@
 <em>Explore, Discover, and Transform Your Travel Experience!</em>
 
 <!-- BADGES -->
-<img src="https://img.shields.io/github/license/tankh99/wheretonext?style=default&logo=opensourceinitiative&logoColor=white&color=0080ff" alt="license">
 <img src="https://img.shields.io/github/last-commit/tankh99/wheretonext?style=default&logo=git&logoColor=white&color=0080ff" alt="last-commit">
 <img src="https://img.shields.io/github/languages/top/tankh99/wheretonext?style=default&color=0080ff" alt="repo-top-language">
 <img src="https://img.shields.io/github/languages/count/tankh99/wheretonext?style=default&color=0080ff" alt="repo-language-count">
@@ -35,11 +34,8 @@
     - [Prerequisites](#prerequisites)
     - [Installation](#installation)
     - [Usage](#usage)
-    - [Testing](#testing)
-  - [Roadmap](#roadmap)
   - [Contributing](#contributing)
   - [License](#license)
-  - [Acknowledgments](#acknowledgments)
 
 ---
 
@@ -684,27 +680,14 @@ Build wheretonext from the source and intsall dependencies:
 
 3. **Install the dependencies:**
 
-echo 'INSERT-INSTALL-COMMAND-HERE'
+npm install
 
 ### Usage
 
 Run the project with:
 
-echo 'INSERT-RUN-COMMAND-HERE'
+npm run dev
 
-### Testing
-
-Wheretonext uses the {__test_framework__} test framework. Run the test suite with:
-
-echo 'INSERT-TEST-COMMAND-HERE'
-
----
-
-## Roadmap
-
-- [X] **`Task 1`**: <strike>Implement feature one.</strike>
-- [ ] **`Task 2`**: Implement feature two.
-- [ ] **`Task 3`**: Implement feature three.
 
 ---
 
@@ -757,11 +740,6 @@ Wheretonext is protected under the [LICENSE](https://choosealicense.com/licenses
 
 ---
 
-## Acknowledgments
-
-- Credit `contributors`, `inspiration`, `references`, etc.
-
-<div align="right">
 
 [![][back-to-top]](#top)
 
@@ -769,6 +747,5 @@ Wheretonext is protected under the [LICENSE](https://choosealicense.com/licenses
 
 
 [back-to-top]: https://img.shields.io/badge/-BACK_TO_TOP-151515?style=flat-square
-
 
 ---
